@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur d'Intérêts Composés</title>
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Simulateur">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--sur:#13131c;--brd:#1e1e2e;--gld:#c9a84c;--gl:#e8c97a;--gdim:rgba(201,168,76,0.15);--grn:#4ecca3;--gdm:rgba(78,204,163,0.12);--txt:#e8e4d8;--mut:#6b6878;--acc:#8b5cf6;}
+:root.light{--bg:#f5f3ee;--sur:#fff;--brd:#e2ddd4;--gld:#a07830;--gl:#7a5818;--gdim:rgba(160,120,48,0.1);--grn:#1a9b76;--gdm:rgba(26,155,118,0.1);--txt:#1a1814;--mut:#7a7265;--acc:#6d3fd6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(201,168,76,.07) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 90% 80%,rgba(78,204,163,.05) 0%,transparent 50%);pointer-events:none;z-index:0;}
+#tbtn{position:fixed;top:18px;right:22px;z-index:999;width:38px;height:38px;border-radius:50%;border:1px solid var(--brd);background:var(--sur);color:var(--mut);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.15);}
+#tbtn:hover{border-color:var(--gld);color:var(--gl);}
+.w{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:48px 24px 40px;}
+header{text-align:center;margin-bottom:52px;}
+.ey{font-size:11px;letter-spacing:.3em;color:var(--gld);text-transform:uppercase;margin-bottom:14px;opacity:0;animation:fu .6s ease forwards .1s;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:700;line-height:1.1;opacity:0;animation:fu .6s ease forwards .2s;}
+h1 em{font-style:italic;color:var(--gl);}
+.sub{margin-top:14px;color:var(--mut);font-size:13px;letter-spacing:.05em;opacity:0;animation:fu .6s ease forwards .3s;}
+.cw{display:flex;justify-content:center;gap:8px;margin-top:18px;opacity:0;animation:fu .6s ease forwards .35s;}
+.dla{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 20px;border:1px solid var(--brd);border-radius:99px;color:var(--mut);font-size:11px;letter-spacing:.15em;text-decoration:none;transition:all .2s;text-transform:uppercase;}
+.dla:hover{border-color:var(--gld);color:var(--gl);}
+.mg{display:grid;grid-template-columns:1fr 1.6fr;gap:22px;align-items:start;}
+@media(max-width:720px){.mg{grid-template-columns:1fr;}}
+.pan{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:26px;opacity:0;animation:fu .6s ease forwards .4s;}
+.pt{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gld);margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--brd);}
+.fi{margin-bottom:20px;}
+.fr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.fl{font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;}
+.fv{font-size:16px;font-weight:500;color:var(--gl);font-family:'Playfair Display',serif;}
+.fh{font-size:10px;color:var(--mut);margin-top:6px;line-height:1.5;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--brd);border-radius:99px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gld);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--gld);transition:transform .15s;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25);box-shadow:0 0 12px var(--gl),0 0 0 1px var(--gld);}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gld);border:3px solid var(--bg);cursor:pointer;}
+.nw{display:flex;align-items:center;gap:8px;}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;background:var(--bg);border:1px solid var(--brd);border-radius:8px;color:var(--gl);font-family:'DM Mono',monospace;font-size:14px;padding:6px 10px;width:105px;outline:none;transition:border-color .2s;}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]:focus,input[type=date]:focus{border-color:var(--gld);}
+input[type=date]{background:var(--bg);border:1px solid var(--brd);border-radius:8px;color:var(--gl);font-family:'DM Mono',monospace;font-size:13px;padding:7px 10px;width:100%;outline:none;transition:border-color .2s;cursor:pointer;}
+.tg{display:flex;gap:6px;margin-top:10px;}
+.tb{flex:1;padding:7px 4px;border-radius:8px;border:1px solid var(--brd);background:transparent;color:var(--mut);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all .2s;}
+.tb.on{background:var(--gdim);border-color:var(--gld);color:var(--gl);}
+.tb:hover:not(.on){border-color:var(--mut);color:var(--txt);}
+.ml{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:6px 14px;background:linear-gradient(135deg,var(--gdim),rgba(139,92,246,.12));border:1px solid rgba(201,168,76,.4);border-radius:99px;font-size:12px;color:var(--gl);}
+.rp{opacity:0;animation:fu .6s ease forwards .5s;}
+.sr{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:18px;}
+.sc{background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:16px;}
+.sc.g{border-color:var(--gld);background:var(--gdim);}
+.sc.v{border-color:var(--grn);background:var(--gdm);}
+.sl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:7px;}
+.sn{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--txt);}
+.sc.g .sn{color:var(--gl);}
+.sc.v .sn{color:var(--grn);}
+.ss{font-size:10px;color:var(--mut);margin-top:3px;}
+.cw2{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:22px;}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.ct{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gld);}
+.lg{display:flex;gap:12px;flex-wrap:wrap;}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--mut);}
+.ld{width:7px;height:7px;border-radius:50%;}
+svg.cv{width:100%;overflow:visible;}
+.al{font-family:'DM Mono',monospace;font-size:10px;fill:var(--mut);}
+.tw{background:var(--sur);border:1px solid var(--brd);border-radius:16px;overflow:hidden;margin-top:18px;opacity:0;animation:fu .6s ease forwards .6s;}
+.th{padding:12px 18px;border-bottom:1px solid var(--brd);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gld);}
+.tr{display:grid;grid-template-columns:50px 1fr 1fr 1fr 1fr 80px;padding:9px 18px;border-bottom:1px solid rgba(30,30,46,.5);font-size:11px;align-items:center;transition:background .15s;}
+.tr:last-child{border-bottom:none;}
+.tr:hover{background:rgba(201,168,76,.04);}
+.ty{color:var(--mut);}
+.tc{color:var(--gl);font-weight:500;}
+.ts{color:var(--mut);}
+.ta{color:var(--grn);}
+.tk{color:var(--gld);}
+.bb{height:4px;background:var(--brd);border-radius:99px;overflow:hidden;}
+.bf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gld),var(--grn));transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+.fs{margin-top:46px;max-width:1060px;margin-left:auto;margin-right:auto;opacity:0;animation:fu .6s ease forwards .7s;}
+.fhd{display:flex;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.ftl{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
+.ftl em{font-style:italic;color:var(--gl);}
+.fbg{padding:4px 12px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-size:10px;letter-spacing:.2em;text-transform:uppercase;}
+.fg{display:grid;grid-template-columns:1fr 1.8fr;gap:18px;}
+@media(max-width:720px){.fg{grid-template-columns:1fr;}}
+.fp{background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:18px;}
+.frs{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(201,168,76,.06));border:1px solid rgba(139,92,246,.3);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:13px;}
+.fsl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:4px;}
+.fsv{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--acc);}
+.fsv.ok{color:var(--grn);}
+.fss{font-size:10px;color:var(--mut);margin-top:3px;}
+.fro{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fbl{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-bottom:5px;}
+.fbb{height:5px;background:var(--brd);border-radius:99px;overflow:hidden;}
+.fbf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--grn));transition:width .8s cubic-bezier(.34,1.56,.64,1);}
+.ml2{display:flex;flex-direction:column;gap:5px;}
+.mi{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:8px;border:1px solid var(--brd);font-size:11px;transition:all .3s;}
+.mi.ok{border-color:rgba(78,204,163,.4);background:rgba(78,204,163,.05);}
+.md{width:7px;height:7px;border-radius:50%;background:var(--brd);flex-shrink:0;transition:all .3s;}
+.mi.ok .md{background:var(--grn);box-shadow:0 0 8px var(--grn);}
+.my{color:var(--mut);min-width:40px;font-size:10px;}
+.mi.ok .my{color:var(--grn);}
+footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1100px;margin-left:auto;margin-right:auto;}
+.fb{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gl);}
+.fb em{font-style:italic;}
+.fb span{font-family:'DM Mono',monospace;font-size:10px;color:var(--mut);margin-left:8px;}
+.fd{font-size:10px;color:var(--mut);text-align:center;line-height:1.8;}
+.ft{font-size:10px;color:var(--mut);letter-spacing:.15em;text-transform:uppercase;}
+@keyframes fu{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes cn{from{opacity:.3;}to{opacity:1;}}
+.cn{animation:cn .3s ease;}
+</style>
+</head>
+<body>
+<button id="tbtn" onclick="toggleTheme()">☀</button>
+<div class="w">
+  <header>
+    <div class="ey">Simulateur Financier</div>
+    <h1>La magie des<br><em>intérêts composés</em></h1>
+    <p class="sub">Visualisez la croissance exponentielle de votre capital</p>
+    <div class="cw">
+      <button class="tb on cur" data-c="CAD" data-s="$" data-l="fr-CA">$ CAD</button>
+      <button class="tb cur" data-c="EUR" data-s="€" data-l="fr-FR">€ EUR</button>
+    </div>
+    <a id="dla" class="dla" href="#" download="simulateur-interets-composes.html">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Télécharger
+    </a>
+  </header>
+
+  <div class="mg">
+    <div class="pan">
+      <div class="pt">Paramètres</div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Capital initial</span></div>
+        <div class="nw">
+          <input type="range" id="sl-cap" min="0" max="100000" step="1" value="1000" style="flex:1">
+          <input type="number" id="ni-cap" min="0" value="1000">
+        </div>
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Taux annuel</span><span class="fv" id="v-rate">5 %</span></div>
+        <input type="range" id="sl-rate" min="0" max="20" step="0.5" value="5">
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Date de naissance</span><span class="fv" id="v-age">18 ans</span></div>
+        <input type="date" id="dob" value="2007-10-25">
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Durée</span><span class="fv" id="v-dur">52 ans</span></div>
+        <input type="range" id="sl-dur" min="1" max="102" step="1" value="52">
+        <div class="fh" id="h-dur">Simulation jusqu'à 70 ans</div>
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl" id="lbl-c">Versement mensuel</span></div>
+        <div class="nw">
+          <input type="range" id="sl-c" min="0" max="2000" step="1" value="0" style="flex:1">
+          <input type="number" id="ni-c" min="0" value="0">
+        </div>
+        <div class="tg">
+          <button class="tb on cf" data-f="monthly">Mensuel</button>
+          <button class="tb cf" data-f="weekly">Hebdomadaire</button>
+        </div>
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Augmentation annuelle <span style="color:var(--acc);font-size:9px;">optionnel</span></span></div>
+        <div class="nw">
+          <input type="range" id="sl-inc" min="0" max="500" step="1" value="0" style="flex:1">
+          <input type="number" id="ni-inc" min="0" value="0">
+        </div>
+        <div class="fh" id="h-inc">Versement identique chaque année</div>
+      </div>
+
+      <div class="fi">
+        <div class="fr"><span class="fl">Fréquence de capitalisation</span></div>
+        <div class="tg">
+          <button class="tb on cap" data-n="1">Annuelle</button>
+          <button class="tb cap" data-n="4">Trim.</button>
+          <button class="tb cap" data-n="12">Mensuelle</button>
+          <button class="tb cap" data-n="365">Journalière</button>
+        </div>
+      </div>
+
+      <div class="ml">✦ Capital multiplié par <strong id="mult">—</strong></div>
+    </div>
+
+    <div class="rp">
+      <div class="sr">
+        <div class="sc g"><div class="sl">Capital final</div><div class="sn" id="r-fin">—</div><div class="ss">avec intérêts composés</div></div>
+        <div class="sc v"><div class="sl">Gain net</div><div class="sn" id="r-gain">—</div><div class="ss">par rapport à l'investissement</div></div>
+        <div class="sc"><div class="sl">Total investi</div><div class="sn" id="r-inv">—</div><div class="ss">capital + versements</div></div>
+        <div class="sc"><div class="sl">vs Intérêts simples</div><div class="sn" id="r-simp">—</div><div class="ss">différence</div></div>
+      </div>
+      <div class="cw2">
+        <div class="ch">
+          <span class="ct">Évolution du capital</span>
+          <div class="lg">
+            <div class="li"><div class="ld" style="background:var(--gld)"></div>Composés</div>
+            <div class="li"><div class="ld" style="background:var(--mut)"></div>Simples</div>
+            <div class="li"><div class="ld" style="background:var(--grn)"></div>Investi</div>
+          </div>
+        </div>
+        <svg class="cv" id="chart" viewBox="0 0 600 230"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="tw">
+    <div class="th">Tableau de progression</div>
+    <div class="tr" style="color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.1em;background:rgba(201,168,76,.03);">
+      <span>Année</span><span>Capital</span><span>Simples</span><span>Gain annuel</span><span>Gain cumulé</span><span>Progression</span>
+    </div>
+    <div id="tbody"></div>
+  </div>
+
+  <div class="fs">
+    <div class="fhd">
+      <div>
+        <div class="ey" style="text-align:left;opacity:1;animation:none;margin-bottom:6px;">Indépendance Financière</div>
+        <div class="ftl">Liberté <em>financière</em></div>
+      </div>
+      <div class="fbg">Règle des 4 %</div>
+    </div>
+    <div class="fg">
+      <div class="fp">
+        <div class="pt">Vos besoins</div>
+        <div class="fi">
+          <div class="fr"><span class="fl" id="lbl-exp">Dépenses annuelles</span></div>
+          <div class="nw">
+            <input type="range" id="sl-exp" min="0" max="200000" step="500" value="40000" style="flex:1">
+            <input type="number" id="ni-exp" min="0" value="40000">
+          </div>
+          <div class="tg">
+            <button class="tb on ef" data-e="annual">Annuel</button>
+            <button class="tb ef" data-e="monthly">Mensuel</button>
+          </div>
+          <div class="fh" id="h-exp">Soit <span id="exp-conv">—</span> par mois</div>
+        </div>
+        <div class="fi" style="margin-top:18px;">
+          <div class="fr"><span class="fl">Taux de retrait</span><span class="fv" id="v-wr">4 %</span></div>
+          <input type="range" id="sl-wr" min="1" max="10" step="0.5" value="4">
+          <div class="fh">4 % est considéré comme sûr à long terme (règle de Trinity)</div>
+        </div>
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--brd);">
+          <div class="fsl">Votre numéro FIRE</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--gl);margin-top:4px;" id="fire-n">—</div>
+          <div class="fh">Capital nécessaire pour ne plus jamais travailler</div>
+        </div>
+      </div>
+      <div class="frs">
+        <div class="fro">
+          <div><div class="fsl">Revenu annuel possible</div><div class="fsv" id="ff-ann">—</div><div class="fss">avec votre capital final</div></div>
+          <div><div class="fsl">Revenu mensuel possible</div><div class="fsv" id="ff-mon">—</div><div class="fss">chaque mois à la retraite</div></div>
+        </div>
+        <div>
+          <div class="fbl"><span>Progression vers la liberté financière</span><span id="fire-pct">0 %</span></div>
+          <div class="fbb"><div class="fbf" id="fire-bar" style="width:0%"></div></div>
+        </div>
+        <div>
+          <div class="fsl">Année d'atteinte estimée</div>
+          <div class="fsv" id="ff-yr">—</div>
+          <div class="fss" id="ff-yrs">—</div>
+        </div>
+        <div>
+          <div class="fsl" style="margin-bottom:8px;">Jalons clés</div>
+          <div class="ml2" id="mlist"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fb">Intérêts <em>composés</em> <span>SIMULATEUR</span></div>
+  <div class="fd">Les résultats sont des estimations à titre éducatif uniquement.<br>Consulter un conseiller financier avant toute décision d'investissement.</div>
+  <div class="ft">Règle des 4 % · Trinity Study · FIRE</div>
+</footer>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const S = {
+  cap: 1000, rate: 5, dur: 52,
+  c: 0, cf: 'monthly', inc: 0, n: 1,
+  sym: '$', loc: 'fr-CA',
+  exp: 40000, ef: 'annual', wr: 4
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = v => {
+  if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(2) + ' M' + S.sym;
+  return Math.round(v).toLocaleString(S.loc) + ' ' + S.sym;
+};
+function getAge() {
+  const d = new Date($('dob').value);
+  if (isNaN(d)) return 18;
+  const n = new Date();
+  let a = n.getFullYear() - d.getFullYear();
+  if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
+  return Math.max(0, a);
+}
+function animN(id, v) {
+  const el = $(id); if (!el) return;
+  el.textContent = fmt(v);
+  el.classList.remove('cn'); void el.offsetWidth; el.classList.add('cn');
+}
+
+// ── Compute ────────────────────────────────────────────────────────────────
+function calc(y) {
+  const r = S.rate / 100, ppy = S.cf === 'weekly' ? 52 : 12;
+  if (S.inc === 0) {
+    let A = S.n > 0 ? S.cap * Math.pow(1 + r/S.n, S.n*y) : S.cap;
+    const rp = r/ppy, tp = y*ppy;
+    if (S.c > 0 && tp > 0) A += rp === 0 ? S.c*tp : S.c*(Math.pow(1+rp,tp)-1)/rp;
+    return { c: A, s: S.cap + S.cap*r*y + S.c*ppy*y, inv: S.cap + S.c*ppy*y };
+  }
+  let A = S.cap, inv = S.cap;
+  const rp = r/ppy;
+  for (let yr = 1; yr <= y; yr++) {
+    const contrib = S.c + S.inc*(yr-1);
+    for (let p = 0; p < ppy; p++) { A += contrib; inv += contrib; A *= (1+rp); }
+  }
+  return { c: A, s: S.cap + S.cap*r*y + (S.c*y + S.inc*(y*(y-1)/2))*ppy, inv };
+}
+
+// ── Update ─────────────────────────────────────────────────────────────────
+function update() {
+  const f = calc(S.dur);
+  animN('r-fin', f.c); animN('r-gain', f.c - f.inv); animN('r-inv', f.inv); animN('r-simp', f.c - f.s);
+  $('mult').textContent = S.cap > 0 ? (f.c/S.cap).toFixed(2)+'x' : 'via versements';
+
+  $('lbl-c').textContent = S.cf === 'weekly' ? 'Versement hebdomadaire' : 'Versement mensuel';
+  const fr2 = S.cf === 'weekly' ? '/sem' : '/mois';
+  $('h-inc').textContent = S.inc === 0
+    ? 'Versement identique chaque année'
+    : `An 1: ${fmt(S.c)}${fr2} → An 2: ${fmt(S.c+S.inc)}${fr2} → An 3: ${fmt(S.c+S.inc*2)}${fr2}…`;
+
+  drawChart(); drawTable(); drawFire();
+}
+
+// ── Chart ──────────────────────────────────────────────────────────────────
+function drawChart() {
+  const svg = $('chart'); if (!svg) return;
+  const W=600,H=230,L=58,R=18,T=10,B=28,cW=W-L-R,cH=H-T-B;
+  const pc=[],ps=[],pi=[]; let mx=0;
+  for (let y=0; y<=S.dur; y++) {
+    const d=calc(y); pc.push(d.c); ps.push(d.s); pi.push(d.inv);
+    if (d.c>mx) mx=d.c;
+  }
+  if (!mx) mx=1;
+  const X=i=>L+(i/S.dur)*cW, Y=v=>T+cH-(v/mx)*cH;
+  const pt=a=>a.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ');
+  const ar=a=>pt(a)+` L${X(S.dur)},${T+cH} L${L},${T+cH} Z`;
+  let g='',x='';
+  for (let i=0;i<=4;i++) {
+    const yy=T+(cH/4)*i, val=mx*(1-i/4);
+    g+=`<line x1="${L}" y1="${yy}" x2="${L+cW}" y2="${yy}" stroke="var(--brd)" stroke-width="1"/>`;
+    const lv=val>=1e6?(val/1e6).toFixed(1)+'M':val>=1000?Math.round(val/1000)+'k':Math.round(val)+'';
+    g+=`<text x="${L-6}" y="${yy+4}" class="al" text-anchor="end">${lv}</text>`;
+  }
+  const xs=Math.ceil(S.dur/6);
+  for (let y=0;y<=S.dur;y+=xs)
+    x+=`<text x="${X(y)}" y="${T+cH+16}" class="al" text-anchor="middle">${y}a</text>`;
+  svg.innerHTML=`<defs>
+    <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9a84c" stop-opacity="0.3"/><stop offset="100%" stop-color="#c9a84c" stop-opacity="0.02"/></linearGradient>
+    <linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ecca3" stop-opacity="0.18"/><stop offset="100%" stop-color="#4ecca3" stop-opacity="0.02"/></linearGradient>
+  </defs>${g}${x}
+  <path d="${ar(pi)}" fill="url(#gi)" stroke="none"/>
+  <path d="${ar(pc)}" fill="url(#gc)" stroke="none"/>
+  <path d="${pt(ps)}" fill="none" stroke="var(--brd)" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <path d="${pt(pi)}" fill="none" stroke="var(--grn)" stroke-width="1.5"/>
+  <path d="${pt(pc)}" fill="none" stroke="var(--gld)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="${X(S.dur)}" cy="${Y(pc[S.dur])}" r="5" fill="var(--gld)" stroke="var(--bg)" stroke-width="2"/>`;
+}
+
+// ── Table ──────────────────────────────────────────────────────────────────
+function drawTable() {
+  const step = S.dur<=20?1:S.dur<=30?2:S.dur<=50?5:10;
+  let mx=0, prev=calc(0).c, rows=[];
+  for (let y=step;y<=S.dur;y+=step) {
+    const d=calc(y), ag=d.c-prev, cg=d.c-d.inv;
+    if (cg>mx) mx=cg; rows.push({y,...d,ag,cg}); prev=d.c;
+  }
+  $('tbody').innerHTML = rows.map(r => {
+    const rt = mx>0?(r.cg/mx*100):0;
+    return `<div class="tr">
+      <span class="ty">${r.y}</span>
+      <span class="tc">${fmt(r.c)}</span>
+      <span class="ts">${fmt(r.s)}</span>
+      <span class="ta">+${fmt(r.ag)}</span>
+      <span class="tk">+${fmt(r.cg)}</span>
+      <span><div class="bb"><div class="bf" style="width:${rt}%"></div></div></span>
+    </div>`;
+  }).join('');
+}
+
+// ── FIRE ───────────────────────────────────────────────────────────────────
+function drawFire() {
+  const ae = S.ef==='monthly' ? S.exp*12 : S.exp;
+  const fn = S.wr>0 ? ae/(S.wr/100) : 0;
+  const age = getAge();
+
+  $('lbl-exp').textContent = S.ef==='monthly' ? 'Dépenses mensuelles' : 'Dépenses annuelles';
+  $('h-exp').innerHTML = S.ef==='monthly'
+    ? `Soit <span id="exp-conv">${fmt(S.exp*12)}</span> par an`
+    : `Soit <span id="exp-conv">${fmt(S.exp/12)}</span> par mois`;
+  $('fire-n').textContent = fmt(fn);
+
+  const fin = calc(S.dur);
+  const aw = fin.c*(S.wr/100);
+  animN('ff-ann', aw); animN('ff-mon', aw/12);
+
+  const pct = fn>0 ? Math.min(100,(fin.c/fn)*100) : 0;
+  $('fire-bar').style.width = pct.toFixed(1)+'%';
+  $('fire-pct').textContent = pct.toFixed(1)+' %';
+
+  let fy=null;
+  for (let y=1;y<=120;y++) { if (calc(y).c>=fn){fy=y;break;} }
+  const fye=$('ff-yr'), fys=$('ff-yrs');
+  if (fy) {
+    fye.textContent = `An ${fy} · ${age+fy} ans`;
+    fye.className = 'fsv'+(fy<=S.dur?' ok':'');
+    fys.textContent = fy<=S.dur ? '✦ Atteint dans votre simulation !' : 'Prolongez la durée pour y arriver';
+  } else {
+    fye.textContent='Non atteint'; fye.className='fsv';
+    fys.textContent='Augmentez le taux, la durée ou les versements';
+  }
+
+  $('mlist').innerHTML = [{p:25,l:'25 % du FIRE'},{p:50,l:'50 % du FIRE'},{p:75,l:'75 % du FIRE'},{p:100,l:'🔥 Liberté financière'}].map(m=>{
+    const tg=fn*m.p/100; let yr=null;
+    for (let y=1;y<=120;y++){if(calc(y).c>=tg){yr=y;break;}}
+    const ok=yr!==null&&yr<=S.dur;
+    return `<div class="mi ${ok?'ok':''}"><div class="md"></div><span class="my">${yr?'An '+yr:'—'}</span><span style="color:var(--txt);flex:1">${m.l}</span><span style="color:var(--mut);font-size:10px">${yr?fmt(tg)+' · '+(age+yr)+' ans':'hors portée'}</span></div>`;
+  }).join('');
+}
+
+// ── DOB + Duration ─────────────────────────────────────────────────────────
+function refreshDur() {
+  const age = getAge();
+  const targetAge = age + S.dur;
+  $('v-age').textContent = age + ' ans';
+  $('v-dur').textContent = S.dur + ' ans';
+  $('h-dur').textContent = `Simulation jusqu'à ${targetAge} ans`;
+}
+
+$('dob').addEventListener('change', () => {
+  const age = getAge();
+  const sl = $('sl-dur');
+  sl.max = Math.max(1, 120 - age);
+  if (S.dur > parseInt(sl.max)) { S.dur = parseInt(sl.max); sl.value = sl.max; }
+  refreshDur(); update();
+});
+
+$('sl-dur').addEventListener('input', function() {
+  S.dur = parseInt(this.value);
+  refreshDur(); update();
+});
+
+// ── Sync range + number ────────────────────────────────────────────────────
+function syncRN(sid, nid, key) {
+  const sl=$(sid), ni=$(nid); if(!sl||!ni) return;
+  sl.addEventListener('input', ()=>{ S[key]=parseFloat(sl.value)||0; ni.value=Math.round(S[key]); update(); });
+  const r=()=>{ S[key]=parseFloat(ni.value)||0; sl.value=Math.min(S[key],parseFloat(sl.max)); update(); };
+  ni.addEventListener('input',r); ni.addEventListener('change',r);
+}
+syncRN('sl-cap','ni-cap','cap');
+syncRN('sl-c','ni-c','c');
+syncRN('sl-inc','ni-inc','inc');
+syncRN('sl-exp','ni-exp','exp');
+
+// ── Simple sliders ─────────────────────────────────────────────────────────
+$('sl-rate').addEventListener('input',function(){ S.rate=parseFloat(this.value); $('v-rate').textContent=this.value+' %'; update(); });
+$('sl-wr').addEventListener('input',function(){ S.wr=parseFloat(this.value); $('v-wr').textContent=this.value+' %'; update(); });
+
+// ── Toggle groups ──────────────────────────────────────────────────────────
+document.querySelectorAll('.cur').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.cur').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.sym=b.dataset.s; S.loc=b.dataset.l; update();
+}));
+document.querySelectorAll('.cf').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.cf').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.cf=b.dataset.f; update();
+}));
+document.querySelectorAll('.cap').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.cap').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.n=parseInt(b.dataset.n); update();
+}));
+document.querySelectorAll('.ef').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.ef').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const prev=S.ef; S.ef=b.dataset.e;
+  const ni=$('ni-exp'), sl=$('sl-exp');
+  if(prev==='annual'&&S.ef==='monthly'){S.exp=Math.round(S.exp/12);sl.max=20000;sl.step=100;}
+  else if(prev==='monthly'&&S.ef==='annual'){S.exp=Math.round(S.exp*12);sl.max=200000;sl.step=500;}
+  ni.value=S.exp; sl.value=Math.min(S.exp,parseFloat(sl.max)); update();
+}));
+
+// ── Theme ──────────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const l=document.documentElement.classList.toggle('light');
+  $('tbtn').textContent=l?'☽':'☀';
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+refreshDur();
+update();
+$('dla').href = URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));
+
+// ── Service Worker ─────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js');
+  });
+}
+</script>
+</body>
+</html>
