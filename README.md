@@ -1,3 +1,6 @@
+<img width="2846" height="1438" alt="image" src="https://github.com/user-attachments/assets/f78604d5-6c95-4047-b1dd-3c079b4bb748" />
+
+
 # Simulateur d'Intérêts Composés
 
 Simulateur financier interactif pour visualiser la croissance exponentielle du capital grâce aux intérêts composés, avec module d'indépendance financière (FIRE) basé sur la règle des 4 %.
