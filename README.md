@@ -9,14 +9,14 @@ Simulateur financier interactif pour visualiser la croissance exponentielle du c
 
 ## Fonctionnalités
 
-- **Simulation d'intérêts composés** — capital initial, taux annuel, versements mensuels ou hebdomadaires, augmentation annuelle des versements
-- **Fréquences de capitalisation** — annuelle, trimestrielle, mensuelle ou journalière
-- **Visualisation** — graphique comparatif (composés vs simples vs investi) et tableau de progression annuel
-- **Indépendance financière** — calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 %
-- **Devises** — CAD et EUR
+- **Simulation d'intérêts composés** : capital initial, taux annuel, versements mensuels ou hebdomadaires, augmentation annuelle des versements
+- **Fréquences de capitalisation** : annuelle, trimestrielle, mensuelle ou journalière
+- **Visualisation** : graphique comparatif (composés vs simples vs investi) et tableau de progression annuel
+- **Indépendance financière** : calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 %
+- **Devises** : CAD et EUR
 - **Thème clair / sombre**
-- **PWA** — installable sur mobile et utilisable hors ligne
-- **Export** — téléchargement de la simulation en fichier HTML autonome
+- **PWA** : installable sur mobile et utilisable hors ligne
+- **Export** : téléchargement de la simulation en fichier HTML autonome
 
 ## Utilisation
 
@@ -64,4 +64,4 @@ Les résultats affichés sont des **estimations à titre éducatif uniquement**.
 
 ## Licence
 
-MIT — voir [LICENSE](LICENSE).
+MIT : voir [LICENSE](LICENSE).

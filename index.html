@@ -192,15 +192,15 @@ footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex
         </div>
       </div>
 
-      <div class="ml">✦ Capital multiplié par <strong id="mult">—</strong></div>
+      <div class="ml">✦ Capital multiplié par <strong id="mult">...</strong></div>
     </div>
 
     <div class="rp">
       <div class="sr">
-        <div class="sc g"><div class="sl">Capital final</div><div class="sn" id="r-fin">—</div><div class="ss">avec intérêts composés</div></div>
-        <div class="sc v"><div class="sl">Gain net</div><div class="sn" id="r-gain">—</div><div class="ss">par rapport à l'investissement</div></div>
-        <div class="sc"><div class="sl">Total investi</div><div class="sn" id="r-inv">—</div><div class="ss">capital + versements</div></div>
-        <div class="sc"><div class="sl">vs Intérêts simples</div><div class="sn" id="r-simp">—</div><div class="ss">différence</div></div>
+        <div class="sc g"><div class="sl">Capital final</div><div class="sn" id="r-fin">...</div><div class="ss">avec intérêts composés</div></div>
+        <div class="sc v"><div class="sl">Gain net</div><div class="sn" id="r-gain">...</div><div class="ss">par rapport à l'investissement</div></div>
+        <div class="sc"><div class="sl">Total investi</div><div class="sn" id="r-inv">...</div><div class="ss">capital + versements</div></div>
+        <div class="sc"><div class="sl">vs Intérêts simples</div><div class="sn" id="r-simp">...</div><div class="ss">différence</div></div>
       </div>
       <div class="cw2">
         <div class="ch">
@@ -245,7 +245,7 @@ footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex
             <button class="tb on ef" data-e="annual">Annuel</button>
             <button class="tb ef" data-e="monthly">Mensuel</button>
           </div>
-          <div class="fh" id="h-exp">Soit <span id="exp-conv">—</span> par mois</div>
+          <div class="fh" id="h-exp">Soit <span id="exp-conv">...</span> par mois</div>
         </div>
         <div class="fi" style="margin-top:18px;">
           <div class="fr"><span class="fl">Taux de retrait</span><span class="fv" id="v-wr">4 %</span></div>
@@ -254,14 +254,14 @@ footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex
         </div>
         <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--brd);">
           <div class="fsl">Votre numéro FIRE</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--gl);margin-top:4px;" id="fire-n">—</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--gl);margin-top:4px;" id="fire-n">...</div>
           <div class="fh">Capital nécessaire pour ne plus jamais travailler</div>
         </div>
       </div>
       <div class="frs">
         <div class="fro">
-          <div><div class="fsl">Revenu annuel possible</div><div class="fsv" id="ff-ann">—</div><div class="fss">avec votre capital final</div></div>
-          <div><div class="fsl">Revenu mensuel possible</div><div class="fsv" id="ff-mon">—</div><div class="fss">chaque mois à la retraite</div></div>
+          <div><div class="fsl">Revenu annuel possible</div><div class="fsv" id="ff-ann">...</div><div class="fss">avec votre capital final</div></div>
+          <div><div class="fsl">Revenu mensuel possible</div><div class="fsv" id="ff-mon">...</div><div class="fss">chaque mois à la retraite</div></div>
         </div>
         <div>
           <div class="fbl"><span>Progression vers la liberté financière</span><span id="fire-pct">0 %</span></div>
@@ -269,8 +269,8 @@ footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex
         </div>
         <div>
           <div class="fsl">Année d'atteinte estimée</div>
-          <div class="fsv" id="ff-yr">—</div>
-          <div class="fss" id="ff-yrs">—</div>
+          <div class="fsv" id="ff-yr">...</div>
+          <div class="fss" id="ff-yrs">...</div>
         </div>
         <div>
           <div class="fsl" style="margin-bottom:8px;">Jalons clés</div>
@@ -441,7 +441,7 @@ function drawFire() {
     const tg=fn*m.p/100; let yr=null;
     for (let y=1;y<=120;y++){if(calc(y).c>=tg){yr=y;break;}}
     const ok=yr!==null&&yr<=S.dur;
-    return `<div class="mi ${ok?'ok':''}"><div class="md"></div><span class="my">${yr?'An '+yr:'—'}</span><span style="color:var(--txt);flex:1">${m.l}</span><span style="color:var(--mut);font-size:10px">${yr?fmt(tg)+' · '+(age+yr)+' ans':'hors portée'}</span></div>`;
+    return `<div class="mi ${ok?'ok':''}"><div class="md"></div><span class="my">${yr?'An '+yr:'...'}</span><span style="color:var(--txt);flex:1">${m.l}</span><span style="color:var(--mut);font-size:10px">${yr?fmt(tg)+' · '+(age+yr)+' ans':'hors portée'}</span></div>`;
   }).join('');
 }
 
