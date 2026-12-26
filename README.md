@@ -13,7 +13,7 @@ Simulateur financier interactif pour visualiser la croissance exponentielle du c
 - **Fréquences de capitalisation** : annuelle, trimestrielle, mensuelle ou journalière
 - **Visualisation** : graphique à explorer au doigt, à la souris ou au clavier, qui sépare l'argent versé, les intérêts et les intérêts sur intérêts
 - **Année par année** : tableau complet, avec l'âge où les intérêts dépassent les versements
-- **Indépendance financière** : calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 % et versement nécessaire pour y arriver à temps
+- **Indépendance financière** : calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 % et versement nécessaire pour y arriver à temps, inflation comprise
 - **Devises** : CAD et EUR
 - **Réglages conservés** d'une visite à l'autre, sur votre appareil uniquement
 - **Thème clair / sombre**, selon le système par défaut

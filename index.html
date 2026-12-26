@@ -135,7 +135,8 @@ h1,h2,h3{font-weight:600;text-wrap:balance}
 .advice p{flex:1 1 230px;font-size:.9375rem;text-wrap:pretty}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;font-size:.9375rem;font-weight:600;transition:transform 140ms var(--ease-out),background-color 140ms}
 .btn.lime{background:var(--lime);color:var(--on-lime)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hero-line)}
+.real{margin-top:22px;padding-top:16px;border-top:1px solid var(--hero-line);max-width:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:10px}
 .duo dt{font-size:.8125rem;color:var(--on-hero-muted)}
 .duo dd{font-size:1.375rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 
@@ -244,7 +245,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
   [data-view=liberte] .sheet{display:contents}
   .side{grid-column:2;grid-row:1/span 2}
   main{grid-column:1}
-  [data-view=liberte] #needs{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;grid-column:1;padding:20px 32px}
+  [data-view=liberte] #needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 28px;grid-column:1;padding:20px 32px}
   #needs h2{grid-column:1/-1}
   #needs .field{border:0}
   .years{margin:20px 0 0;padding:8px 28px 12px;border-radius:28px;background:var(--surface)}
@@ -330,9 +331,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
         <p class="sub" id="fire-sub"></p>
         <ol class="steps" id="steps"></ol>
         <div class="advice" id="advice"><p id="advice-t"></p><button class="btn lime" id="apply">Appliquer</button></div>
+        <p class="sub real" id="real">Revenu possible, en argent d'aujourd'hui</p>
         <dl class="duo">
-          <div><dt id="inc-m-l"></dt><dd id="inc-m"></dd></div>
-          <div><dt>Soit par an</dt><dd id="inc-y"></dd></div>
+          <div><dt>Par mois</dt><dd id="inc-m"></dd></div>
+          <div><dt>Par an</dt><dd id="inc-y"></dd></div>
         </dl>
       </div>
     </section>
@@ -367,6 +369,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
         <div class="row"><label for="f-wr">Retrait par an</label><span class="val s"><input id="f-wr" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span>%</span></span></div>
         <input type="range" aria-label="Retrait par an">
         <p class="hint">Part du capital dépensée chaque année. 4 % est le repère habituel (étude Trinity).</p>
+      </div>
+      <div class="field" data-f="infl">
+        <div class="row"><label for="f-infl">Inflation par an</label><span class="val s"><input id="f-infl" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span>%</span></span></div>
+        <input type="range" aria-label="Inflation par an">
+        <p class="hint">Vos dépenses augmentent d'autant chaque année. 2 % est la cible des banques centrales.</p>
       </div>
     </div>
 
@@ -411,14 +418,14 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
   </aside>
 </div>
 
-<footer class="note">Estimations à titre éducatif, qui ne tiennent pas compte de l'inflation, des impôts ni des frais. Consultez un conseiller financier avant toute décision d'investissement.</footer>
+<footer class="note">Estimations à titre éducatif, sans impôts ni frais. L'inflation est prise en compte dans Liberté, pas dans les autres vues. Consultez un conseiller financier avant toute décision d'investissement.</footer>
 
 <script type="application/json" id="preset">null</script>
 <script>
 // ── État ──────────────────────────────────────────────────────────────────
-const DEFAULTS = { cap:1000, c:200, cf:'monthly', inc:0, rate:5, n:1, dur:40, age:25, exp:36000, ef:'monthly', wr:4, cur:'CAD' };
+const DEFAULTS = { cap:1000, c:200, cf:'monthly', inc:0, rate:5, n:1, dur:40, age:25, exp:36000, ef:'monthly', wr:4, infl:2, cur:'CAD' };
 const OPTIONS  = { cf:['monthly','weekly'], ef:['monthly','annual'], cur:['CAD','EUR'], n:[1,4,12,365] };
-const LIMITS   = { cap:[0,1e8], c:[0,1e6], inc:[0,1e5], rate:[0,20], dur:[1,120], age:[0,100], exp:[0,1e8], wr:[1,10] };
+const LIMITS   = { cap:[0,1e8], c:[0,1e6], inc:[0,1e5], rate:[0,20], dur:[1,120], age:[0,100], exp:[0,1e8], wr:[1,10], infl:[0,10] };
 const STORE = 'simulateur-reglages';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const maxDur = () => 120 - S.age;
@@ -497,6 +504,7 @@ const SCALE = {
   age: () => range(0, 100, 1),
   exp: () => S.ef === 'monthly' ? steps([[0,5000,50],[5000,25000,500]]) : steps([[0,60000,500],[60000,300000,5000]]),
   wr:  () => range(1, 10, .25),
+  infl:() => range(0, 10, .25),
 };
 // Les dépenses sont stockées par an : passer de mois à an ne perd donc rien en arrondi.
 const read  = k => k === 'exp' && S.ef === 'monthly' ? S.exp / 12 : S[k];
@@ -525,7 +533,7 @@ function syncFields() {
     slider.max = scale.length - 1;
     slider.value = at;
     slider.style.setProperty('--p', at / (scale.length - 1) * 100 + '%');
-    slider.setAttribute('aria-valuetext', money0 ? money(v) : num(v) + (k === 'rate' || k === 'wr' ? ' %' : ' ans'));
+    slider.setAttribute('aria-valuetext', money0 ? money(v) : num(v) + (['rate','wr','infl'].includes(k) ? ' %' : ' ans'));
   }
 }
 
@@ -634,14 +642,17 @@ function setScrub(y) {
 }
 
 function renderFire() {
-  const target = S.exp / (S.wr / 100), final = P[S.dur].capital, endAge = S.age + S.dur;
-  const reach = goal => P.find(d => d.capital >= goal);
+  // `target` est en argent d'aujourd'hui ; `prices(y)` donne la hausse des prix après y années.
+  const target = S.exp / (S.wr / 100), endAge = S.age + S.dur, prices = y => Math.pow(1 + S.infl / 100, y);
+  const final = P[S.dur].capital / prices(S.dur);
+  const reach = goal => P.find(d => d.capital >= goal * prices(d.y));
   const hit = reach(target), inTime = hit && hit.y <= S.dur;
   $('fire-lede').textContent = hit ? (hit.y ? `Possible à ${years(S.age + hit.y)}` : 'Possible dès maintenant') : 'Hors de portée pour le moment';
-  const need = `Il vous faut <b>${money(target)}</b>, `;
-  $('fire-sub').innerHTML = need + (inTime
-    ? `et vous aurez <b>${money(final)}</b> à ${years(endAge)}.`
-    : `et votre simulation s'arrête à <b>${money(final)}</b>, à ${years(endAge)}.`);
+  const y = inTime ? hit.y : S.dur;
+  $('fire-sub').innerHTML = y
+    ? `À ${years(S.age + y)}, il vous faut <b>${money(target * prices(y))}</b>`
+      + (S.infl ? `, l'équivalent de ${money(target)} aujourd'hui` : '') + `. Vous aurez <b>${money(P[y].capital)}</b>.`
+    : `Il vous faut <b>${money(target)}</b> et vous avez <b>${money(S.cap)}</b>.`;
 
   const share = target ? final / target : 1;
   $('steps').innerHTML = [1, 2, 3, 4].map(i => {
@@ -649,14 +660,14 @@ function renderFire() {
     return `<li><div class="rail"><i style="transform:scaleX(${clamp(share * 4 - i + 1, 0, 1)})"></i></div><b>${i * 25} %</b><span>${d ? years(S.age + d.y) : 'jamais'}</span></li>`;
   }).join('');
 
-  const c = Math.ceil(contributionFor(target, S));
+  const c = Math.ceil(contributionFor(target * prices(S.dur), S));
   const show = !inTime && Number.isFinite(c) && c <= LIMITS.c[1];
   $('advice').hidden = !show;
   if (show) {
     $('advice-t').textContent = `Pour y arriver à ${years(endAge)}, versez ${money(c)} ${per()} au lieu de ${money(S.c)}.`;
     $('apply').onclick = () => { S.c = c; changed(); };
   }
-  $('inc-m-l').textContent = `Revenu mensuel à ${years(endAge)}`;
+  $('real').textContent = `Revenu possible à ${years(endAge)}` + (S.infl ? ", en argent d'aujourd'hui" : '');
   $('inc-m').textContent = money(final * S.wr / 1200);
   $('inc-y').textContent = money(final * S.wr / 100);
 }
