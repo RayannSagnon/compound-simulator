@@ -1,4 +1,4 @@
-<img width="2846" height="1438" alt="image" src="https://github.com/user-attachments/assets/f78604d5-6c95-4047-b1dd-3c079b4bb748" />
+<img alt="Simulateur d'intérêts composés : capital final, graphique et réglages" src="docs/apercu.png" />
 
 
 # Simulateur d'Intérêts Composés
@@ -11,12 +11,14 @@ Simulateur financier interactif pour visualiser la croissance exponentielle du c
 
 - **Simulation d'intérêts composés** : capital initial, taux annuel, versements mensuels ou hebdomadaires, augmentation annuelle des versements
 - **Fréquences de capitalisation** : annuelle, trimestrielle, mensuelle ou journalière
-- **Visualisation** : graphique comparatif (composés vs simples vs investi) et tableau de progression annuel
-- **Indépendance financière** : calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 %
+- **Visualisation** : graphique à explorer au doigt, à la souris ou au clavier, qui sépare l'argent versé, les intérêts et les intérêts sur intérêts
+- **Année par année** : tableau complet, avec l'âge où les intérêts dépassent les versements
+- **Indépendance financière** : calcul du numéro FIRE, revenus possibles, jalons 25 % / 50 % / 75 % / 100 % et versement nécessaire pour y arriver à temps
 - **Devises** : CAD et EUR
-- **Thème clair / sombre**
+- **Réglages conservés** d'une visite à l'autre, sur votre appareil uniquement
+- **Thème clair / sombre**, selon le système par défaut
 - **PWA** : installable sur mobile et utilisable hors ligne
-- **Export** : téléchargement de la simulation en fichier HTML autonome
+- **Export** : téléchargement d'un fichier HTML autonome qui s'ouvre avec vos réglages
 
 ## Utilisation
 
@@ -55,7 +57,9 @@ compound-simulator/
 ├── manifest.json       # Manifeste PWA
 ├── service-worker.js   # Cache hors ligne
 ├── icon-192.png        # Icône PWA
-└── icon-512.png        # Icône PWA
+├── icon-512.png        # Icône PWA
+├── fonts/              # Police Figtree (licence OFL)
+└── docs/               # Capture d'écran du README
 ```
 
 ## Avertissement

@@ -2,526 +2,765 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulateur d'Intérêts Composés</title>
-<meta name="theme-color" content="#0a0a0f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Simulateur d'intérêts composés</title>
+<meta name="description" content="Voyez combien votre argent peut rapporter avec les intérêts composés, et à quel âge vous pourriez en vivre.">
+<meta name="theme-color" content="#12302A">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Simulateur">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style id="font">
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;}
+</style>
+<script>
+// Applique le thème avant le premier affichage, pour éviter un flash.
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('simulateur-theme'); } catch (e) {}
+  if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
-:root{--bg:#0a0a0f;--sur:#13131c;--brd:#1e1e2e;--gld:#c9a84c;--gl:#e8c97a;--gdim:rgba(201,168,76,0.15);--grn:#4ecca3;--gdm:rgba(78,204,163,0.12);--txt:#e8e4d8;--mut:#6b6878;--acc:#8b5cf6;}
-:root.light{--bg:#f5f3ee;--sur:#fff;--brd:#e2ddd4;--gld:#a07830;--gl:#7a5818;--gdim:rgba(160,120,48,0.1);--grn:#1a9b76;--gdm:rgba(26,155,118,0.1);--txt:#1a1814;--mut:#7a7265;--acc:#6d3fd6;}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:var(--bg);color:var(--txt);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(201,168,76,.07) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 90% 80%,rgba(78,204,163,.05) 0%,transparent 50%);pointer-events:none;z-index:0;}
-#tbtn{position:fixed;top:18px;right:22px;z-index:999;width:38px;height:38px;border-radius:50%;border:1px solid var(--brd);background:var(--sur);color:var(--mut);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.15);}
-#tbtn:hover{border-color:var(--gld);color:var(--gl);}
-.w{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:48px 24px 40px;}
-header{text-align:center;margin-bottom:52px;}
-.ey{font-size:11px;letter-spacing:.3em;color:var(--gld);text-transform:uppercase;margin-bottom:14px;opacity:0;animation:fu .6s ease forwards .1s;}
-h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:700;line-height:1.1;opacity:0;animation:fu .6s ease forwards .2s;}
-h1 em{font-style:italic;color:var(--gl);}
-.sub{margin-top:14px;color:var(--mut);font-size:13px;letter-spacing:.05em;opacity:0;animation:fu .6s ease forwards .3s;}
-.cw{display:flex;justify-content:center;gap:8px;margin-top:18px;opacity:0;animation:fu .6s ease forwards .35s;}
-.dla{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 20px;border:1px solid var(--brd);border-radius:99px;color:var(--mut);font-size:11px;letter-spacing:.15em;text-decoration:none;transition:all .2s;text-transform:uppercase;}
-.dla:hover{border-color:var(--gld);color:var(--gl);}
-.mg{display:grid;grid-template-columns:1fr 1.6fr;gap:22px;align-items:start;}
-@media(max-width:720px){.mg{grid-template-columns:1fr;}}
-.pan{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:26px;opacity:0;animation:fu .6s ease forwards .4s;}
-.pt{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gld);margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--brd);}
-.fi{margin-bottom:20px;}
-.fr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
-.fl{font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;}
-.fv{font-size:16px;font-weight:500;color:var(--gl);font-family:'Playfair Display',serif;}
-.fh{font-size:10px;color:var(--mut);margin-top:6px;line-height:1.5;}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--brd);border-radius:99px;outline:none;cursor:pointer;}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gld);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--gld);transition:transform .15s;cursor:pointer;}
-input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25);box-shadow:0 0 12px var(--gl),0 0 0 1px var(--gld);}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gld);border:3px solid var(--bg);cursor:pointer;}
-.nw{display:flex;align-items:center;gap:8px;}
-input[type=number]{-moz-appearance:textfield;appearance:textfield;background:var(--bg);border:1px solid var(--brd);border-radius:8px;color:var(--gl);font-family:'DM Mono',monospace;font-size:14px;padding:6px 10px;width:105px;outline:none;transition:border-color .2s;}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
-input[type=number]:focus,input[type=date]:focus{border-color:var(--gld);}
-input[type=date]{background:var(--bg);border:1px solid var(--brd);border-radius:8px;color:var(--gl);font-family:'DM Mono',monospace;font-size:13px;padding:7px 10px;width:100%;outline:none;transition:border-color .2s;cursor:pointer;}
-.tg{display:flex;gap:6px;margin-top:10px;}
-.tb{flex:1;padding:7px 4px;border-radius:8px;border:1px solid var(--brd);background:transparent;color:var(--mut);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all .2s;}
-.tb.on{background:var(--gdim);border-color:var(--gld);color:var(--gl);}
-.tb:hover:not(.on){border-color:var(--mut);color:var(--txt);}
-.ml{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:6px 14px;background:linear-gradient(135deg,var(--gdim),rgba(139,92,246,.12));border:1px solid rgba(201,168,76,.4);border-radius:99px;font-size:12px;color:var(--gl);}
-.rp{opacity:0;animation:fu .6s ease forwards .5s;}
-.sr{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:18px;}
-.sc{background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:16px;}
-.sc.g{border-color:var(--gld);background:var(--gdim);}
-.sc.v{border-color:var(--grn);background:var(--gdm);}
-.sl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:7px;}
-.sn{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--txt);}
-.sc.g .sn{color:var(--gl);}
-.sc.v .sn{color:var(--grn);}
-.ss{font-size:10px;color:var(--mut);margin-top:3px;}
-.cw2{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:22px;}
-.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
-.ct{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gld);}
-.lg{display:flex;gap:12px;flex-wrap:wrap;}
-.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--mut);}
-.ld{width:7px;height:7px;border-radius:50%;}
-svg.cv{width:100%;overflow:visible;}
-.al{font-family:'DM Mono',monospace;font-size:10px;fill:var(--mut);}
-.tw{background:var(--sur);border:1px solid var(--brd);border-radius:16px;overflow:hidden;margin-top:18px;opacity:0;animation:fu .6s ease forwards .6s;}
-.th{padding:12px 18px;border-bottom:1px solid var(--brd);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gld);}
-.tr{display:grid;grid-template-columns:50px 1fr 1fr 1fr 1fr 80px;padding:9px 18px;border-bottom:1px solid rgba(30,30,46,.5);font-size:11px;align-items:center;transition:background .15s;}
-.tr:last-child{border-bottom:none;}
-.tr:hover{background:rgba(201,168,76,.04);}
-.ty{color:var(--mut);}
-.tc{color:var(--gl);font-weight:500;}
-.ts{color:var(--mut);}
-.ta{color:var(--grn);}
-.tk{color:var(--gld);}
-.bb{height:4px;background:var(--brd);border-radius:99px;overflow:hidden;}
-.bf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gld),var(--grn));transition:width .6s cubic-bezier(.34,1.56,.64,1);}
-.fs{margin-top:46px;max-width:1060px;margin-left:auto;margin-right:auto;opacity:0;animation:fu .6s ease forwards .7s;}
-.fhd{display:flex;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
-.ftl{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
-.ftl em{font-style:italic;color:var(--gl);}
-.fbg{padding:4px 12px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-size:10px;letter-spacing:.2em;text-transform:uppercase;}
-.fg{display:grid;grid-template-columns:1fr 1.8fr;gap:18px;}
-@media(max-width:720px){.fg{grid-template-columns:1fr;}}
-.fp{background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:18px;}
-.frs{background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(201,168,76,.06));border:1px solid rgba(139,92,246,.3);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:13px;}
-.fsl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:4px;}
-.fsv{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--acc);}
-.fsv.ok{color:var(--grn);}
-.fss{font-size:10px;color:var(--mut);margin-top:3px;}
-.fro{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
-.fbl{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-bottom:5px;}
-.fbb{height:5px;background:var(--brd);border-radius:99px;overflow:hidden;}
-.fbf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--grn));transition:width .8s cubic-bezier(.34,1.56,.64,1);}
-.ml2{display:flex;flex-direction:column;gap:5px;}
-.mi{display:flex;align-items:center;gap:10px;padding:7px 11px;border-radius:8px;border:1px solid var(--brd);font-size:11px;transition:all .3s;}
-.mi.ok{border-color:rgba(78,204,163,.4);background:rgba(78,204,163,.05);}
-.md{width:7px;height:7px;border-radius:50%;background:var(--brd);flex-shrink:0;transition:all .3s;}
-.mi.ok .md{background:var(--grn);box-shadow:0 0 8px var(--grn);}
-.my{color:var(--mut);min-width:40px;font-size:10px;}
-.mi.ok .my{color:var(--grn);}
-footer{margin-top:56px;border-top:1px solid var(--brd);padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1100px;margin-left:auto;margin-right:auto;}
-.fb{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gl);}
-.fb em{font-style:italic;}
-.fb span{font-family:'DM Mono',monospace;font-size:10px;color:var(--mut);margin-left:8px;}
-.fd{font-size:10px;color:var(--mut);text-align:center;line-height:1.8;}
-.ft{font-size:10px;color:var(--mut);letter-spacing:.15em;text-transform:uppercase;}
-@keyframes fu{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
-@keyframes cn{from{opacity:.3;}to{opacity:1;}}
-.cn{animation:cn .3s ease;}
+:root{
+  --bg:#EBF0ED; --surface:#FFFFFF; --field:#EDF2EF; --ink:#13211D; --muted:#56665F; --line:#DAE3DE;
+  --control:#1B4A3F; --on-control:#FFFFFF; --good:#1B6B52; --track:#D3DDD8;
+  /* Le panneau de résultats garde la même identité dans les deux thèmes. */
+  --hero:#12302A; --hero-raise:#1D423A; --hero-line:#2A5148; --on-hero:#F1F7F3; --on-hero-muted:#A9C1B8;
+  --lime:#B9E65C; --on-lime:#14251F;
+  --s-paid:#8A9BE8; --s-simple:#27A58C; --s-comp:#B9E65C;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme=dark]{
+  --bg:#0B1310; --surface:#131F1B; --field:#1D2C27; --ink:#EAF1ED; --muted:#9BADA5; --line:#22322C;
+  --control:#B9E65C; --on-control:#14251F; --good:#A6D84A; --track:#2B3D36;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--hero)}
+body{font:400 1rem/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button,a,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{border:0;background:none;cursor:pointer}
+a{color:inherit}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--control);outline-offset:2px}
+.top :focus-visible,.panel :focus-visible,.nav :focus-visible{outline-color:var(--lime)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* En-tête */
+.top{position:sticky;top:0;z-index:20;background:var(--hero);color:var(--on-hero);padding:calc(8px + var(--safe-t)) 16px 8px;display:flex;align-items:center;gap:12px}
+.brand{position:relative;flex:1;min-width:0;height:44px}
+.brand>*{position:absolute;inset:0;display:flex;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+.brand h1{align-items:center;gap:10px;font-size:1rem;white-space:nowrap}
+.brand h1 svg{flex:none}
+.live{flex-direction:column;justify-content:center;line-height:1.2;opacity:0;transform:translateY(8px);pointer-events:none}
+.live b{font-size:1.125rem;font-weight:600}
+.live span{font-size:.8125rem;color:var(--on-hero-muted)}
+.stuck .live{opacity:1;transform:none}
+.stuck .brand h1{opacity:0;transform:translateY(-8px)}
+.tools{display:flex;align-items:center;gap:4px}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform 140ms var(--ease-out),background-color 140ms}
+.icon span{display:none}
+.icon:active,.chip:active,.btn:active{transform:scale(.96)}
+[data-theme=dark] .i-moon,[data-theme=light] .i-sun{display:none}
+
+/* Choix segmenté */
+.seg{display:flex;background:var(--field);border-radius:999px;padding:4px}
+.seg button{flex:1;min-height:36px;padding:0 12px;border-radius:999px;font-size:.875rem;font-weight:500;color:var(--muted);white-space:nowrap;transition:background-color 150ms,color 150ms}
+.seg button[aria-pressed=true]{background:var(--control);color:var(--on-control)}
+.top .seg{background:var(--hero-raise)}
+.top .seg button{min-width:36px;padding:0;color:var(--on-hero-muted)}
+.top .seg button[aria-pressed=true]{background:var(--lime);color:var(--on-lime)}
+
+/* Navigation : pastille flottante sur mobile, dans l'en-tête sur grand écran */
+.nav{position:fixed;z-index:30;left:50%;bottom:calc(12px + var(--safe-b));transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:999px;background:#0C1F1A;color:var(--on-hero-muted);box-shadow:0 8px 24px rgb(8 24 19/.28)}
+.nav a{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 15px;border-radius:999px;font-size:.875rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color 150ms,color 150ms}
+.nav a[aria-current]{background:var(--lime);color:var(--on-lime)}
+[data-theme=dark] .nav{background:#22362F}
+@media (pointer:coarse){body:has(input[inputmode]:focus) .nav{display:none}}
+
+/* Panneau de résultats */
+.panel{background:var(--hero);color:var(--on-hero);padding:12px 16px 48px}
+.panel h2{font-size:.9375rem;font-weight:500;color:var(--on-hero-muted)}
+.fit{container-type:inline-size}
+.big{font-size:min(3.25rem,calc(100cqi / (var(--len,8) * .56)));font-weight:600;line-height:1.1;letter-spacing:-.025em;white-space:nowrap;margin-top:2px}
+.lede{font-size:clamp(1.5rem,6vw,2.25rem);font-weight:600;line-height:1.15;letter-spacing:-.02em;text-wrap:balance;max-width:20ch}
+.sub{color:var(--on-hero-muted);font-size:.9375rem;margin-top:6px;max-width:58ch;text-wrap:pretty}
+.sub b{color:var(--on-hero);font-weight:600}
+
+.chart{position:relative;height:186px;margin:10px 0 12px;border-radius:12px;touch-action:pan-y;cursor:crosshair}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart text{font:500 12px Figtree,system-ui,sans-serif;fill:var(--on-hero-muted);paint-order:stroke;stroke:var(--hero);stroke-width:4px;stroke-linejoin:round}
+.chart .pill{fill:var(--on-lime);stroke:none;font-weight:600;font-size:13px}
+@media (prefers-reduced-motion:no-preference){
+  .intro .chart .reveal{animation:reveal 800ms cubic-bezier(.77,0,.175,1) both}
+  @keyframes reveal{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
+}
+
+.chips{display:flex;gap:6px}
+.chip{flex:1;min-height:40px;border-radius:999px;background:var(--hero-raise);color:var(--on-hero);font-size:.875rem;font-weight:500;white-space:nowrap;transition:transform 140ms var(--ease-out),background-color 150ms,color 150ms}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--on-lime);font-weight:600}
+
+.bar{display:flex;gap:2px;height:10px;margin-top:18px}
+.bar i{min-width:0;border-radius:3px;flex:0 1 0}
+.bar i:first-child{border-radius:6px 3px 3px 6px}
+.bar i:last-child{border-radius:3px 6px 6px 3px}
+.k-paid{background:var(--s-paid)}.k-simple{background:var(--s-simple)}.k-comp{background:var(--s-comp)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.parts dt{font-size:.8125rem;line-height:1.25;color:var(--on-hero-muted)}
+.parts dt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.parts dd{font-size:1.0625rem;font-weight:600;white-space:nowrap}
+.parts>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px}
+
+/* Liberté financière */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:24px;list-style:none}
+.steps .rail{height:12px;border-radius:4px;background:var(--hero-raise);overflow:hidden}
+.steps li:first-child .rail{border-radius:6px 4px 4px 6px}
+.steps li:last-child .rail{border-radius:4px 6px 6px 4px}
+.steps .rail i{display:block;height:100%;background:var(--lime);transform-origin:left;transition:transform 250ms var(--ease-out)}
+.steps b{display:block;font-weight:600;margin-top:8px}
+.steps span{display:block;font-size:.8125rem;color:var(--on-hero-muted)}
+.advice{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px;padding:16px;border-radius:16px;background:var(--hero-raise)}
+.advice p{flex:1 1 230px;font-size:.9375rem;text-wrap:pretty}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;font-size:.9375rem;font-weight:600;transition:transform 140ms var(--ease-out),background-color 140ms}
+.btn.lime{background:var(--lime);color:var(--on-lime)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hero-line)}
+.duo dt{font-size:.8125rem;color:var(--on-hero-muted)}
+.duo dd{font-size:1.375rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+
+/* Feuille de réglages */
+.sheet,.years{position:relative;background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;padding:16px 16px 0}
+.card{background:var(--surface);border-radius:20px;padding:8px 16px}
+.card>h2{font-size:1.0625rem;padding:10px 0 4px}
+.field{padding:12px 0 10px}
+.field+.field,.more .field+.field{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row label,.row .label{font-weight:500}
+.val{display:flex;align-items:baseline;background:var(--field);border-radius:12px;padding:0 12px;min-height:44px;align-items:center;gap:5px;cursor:text;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow 140ms}
+.val:focus-within{box-shadow:inset 0 0 0 2px var(--control)}
+.val input{width:6.6em;border:0;background:none;outline:none;text-align:right;font-size:1.0625rem;font-weight:600}
+.val.s input{width:2.6em}
+.val span{color:var(--muted);font-weight:500}
+.hint{font-size:.875rem;color:var(--muted);text-wrap:pretty}
+.field .seg{margin:4px 0 6px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;background:none;cursor:pointer;touch-action:pan-y;outline-offset:-6px;border-radius:12px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--control) var(--p,0%),var(--track) var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--control)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:7px solid var(--control);box-shadow:0 1px 4px rgb(8 24 19/.3);transition:transform 140ms var(--ease-out)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:7px solid var(--control);box-shadow:0 1px 4px rgb(8 24 19/.3)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+
+.more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:500;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary svg{transition:transform 180ms var(--ease-out);color:var(--muted)}
+.more[open] summary svg{transform:rotate(180deg)}
+.reset{display:block;margin:6px auto 0;color:var(--muted);font-weight:500}
+.note{font-size:.8125rem;color:var(--muted);padding:16px 16px calc(96px + var(--safe-b));max-width:70ch;margin:0 auto;text-align:center;text-wrap:pretty}
+
+/* Année par année */
+.years{padding-top:12px}
+.years table{width:100%;border-collapse:collapse;font-size:.9375rem}
+.years th,.years td{text-align:right;padding:12px 0 12px 8px;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
+.years thead th{position:sticky;top:calc(60px + var(--safe-t));background:var(--bg);font-size:.8125rem;font-weight:500;color:var(--muted);z-index:1;white-space:normal;vertical-align:bottom;line-height:1.2}
+.years th:first-child{text-align:left;padding-left:0}
+.years tbody th{font-weight:500}
+.years td.cap{font-weight:600}
+.years td.int{color:var(--good)}
+.years .wide{display:none}
+.years tr.turn>*{background:color-mix(in srgb,var(--lime) 22%,transparent)}
+.years tr.turn>:first-child{border-radius:10px 0 0 10px;padding-left:10px}
+.years tr.turn>:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+
+/* Vues */
+.view{display:none}
+[data-view=simulation] #view-simulation,[data-view=liberte] #view-liberte,[data-view=annees] #view-annees{display:block}
+#needs{display:none}
+[data-view=liberte] #needs{display:block}
+@media (max-width:939px){
+  [data-view=liberte] .side,[data-view=annees] .sheet{display:none}
+}
+
+@media (max-width:374px){
+  .nav a{padding:0 11px;font-size:.8125rem}
+  .nav a svg{display:none}
+  .brand h1 svg{display:none}
+  .brand h1{white-space:normal;line-height:1.15;font-size:.9375rem}
+  .years table{font-size:.8125rem}
+  .years th,.years td{padding-left:4px}
+}
+
+@media (min-width:620px) and (max-width:939px){
+  .panel,.sheet,.years{padding-left:32px;padding-right:32px}
+  .chart{height:260px}
+}
+
+@media (min-width:940px){
+  html{background:var(--bg)}
+  .top{background:var(--bg);color:var(--ink);max-width:1280px;margin:0 auto;padding:16px 32px;display:grid;grid-template-columns:1fr auto 1fr}
+  .top :focus-visible,.nav :focus-visible{outline-color:var(--control)}
+  .brand h1{font-size:1.125rem}
+  .live{display:none}
+  .stuck .brand h1{opacity:1;transform:none}
+  .tools{justify-self:end;gap:8px}
+  .top .seg{background:var(--surface)}
+  .top .seg button{color:var(--muted)}
+  .top .seg button[aria-pressed=true]{background:var(--control);color:var(--on-control)}
+  .icon{background:var(--surface)}
+  .icon.dl{width:auto;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;border-radius:999px;font-size:.875rem;font-weight:600}
+  .icon.dl span{display:inline}
+  .nav,[data-theme=dark] .nav{position:static;transform:none;background:var(--surface);color:var(--muted);box-shadow:none;padding:4px}
+  .nav a{min-height:40px;padding:0 18px}
+  .nav a[aria-current]{background:var(--control);color:var(--on-control)}
+
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;max-width:1280px;margin:0 auto;padding:4px 32px 0;align-items:start}
+  .panel{border-radius:28px;padding:28px 32px 32px}
+  .big{font-size:min(4.5rem,calc(100cqi / (var(--len,8) * .56)))}
+  .chart{height:clamp(220px,calc(100dvh - 520px),400px);margin:14px 0 18px}
+  .chips{max-width:460px}
+  .chip{min-height:38px}
+  .parts dd{font-size:1.375rem}
+  .parts dt{font-size:.875rem}
+  .lede{font-size:2.75rem}
+  .steps{margin-top:32px}
+  .steps .rail{height:18px}
+  .duo dd{font-size:1.75rem}
+  .sheet{margin:0;padding:0;border-radius:0}
+  .card{border-radius:28px;padding:12px 24px}
+  /* Dans « Liberté », les besoins passent sous le résultat ; les réglages ne bougent pas. */
+  [data-view=liberte] .app{grid-template-rows:auto 1fr}
+  [data-view=liberte] .sheet{display:contents}
+  .side{grid-column:2;grid-row:1/span 2}
+  main{grid-column:1}
+  [data-view=liberte] #needs{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;grid-column:1;padding:20px 32px}
+  #needs h2{grid-column:1/-1}
+  #needs .field{border:0}
+  .years{margin:20px 0 0;padding:8px 28px 12px;border-radius:28px;background:var(--surface)}
+  .years thead th{top:76px;background:var(--surface);padding-top:16px}
+  .years .wide{display:table-cell}
+  .years tbody tr:last-child>*{border-bottom:0}
+  .note{padding:24px 32px 32px}
+}
+@media (min-width:940px) and (min-height:800px){
+  [data-view=simulation] main,[data-view=annees] .sheet{position:sticky;top:80px}
+}
+
+@media (hover:hover) and (pointer:fine){
+  .chip:hover:not([aria-pressed=true]){background:var(--hero-line)}
+  .seg button:hover:not([aria-pressed=true]),.nav a:hover:not([aria-current]),.reset:hover{color:var(--ink)}
+  .val:hover:not(:focus-within){box-shadow:inset 0 0 0 1px var(--track)}
+  .btn.lime:hover{background:#C9F070}
+}
+@media (hover:hover) and (pointer:fine) and (max-width:939px){
+  .nav a:hover:not([aria-current]),.top .seg button:hover:not([aria-pressed=true]){color:var(--on-hero)}
+}
+@media (prefers-reduced-motion:reduce){
+  .brand>*,.live,.stuck .brand h1{transform:none}
+  .steps .rail i,.more summary svg{transition:none}
+  .icon:active,.chip:active,.btn:active{transform:none}
+}
 </style>
 </head>
-<body>
-<button id="tbtn" onclick="toggleTheme()">☀</button>
-<div class="w">
-  <header>
-    <div class="ey">Simulateur Financier</div>
-    <h1>La magie des<br><em>intérêts composés</em></h1>
-    <p class="sub">Visualisez la croissance exponentielle de votre capital</p>
-    <div class="cw">
-      <button class="tb on cur" data-c="CAD" data-s="$" data-l="fr-CA">$ CAD</button>
-      <button class="tb cur" data-c="EUR" data-s="€" data-l="fr-FR">€ EUR</button>
-    </div>
-    <a id="dla" class="dla" href="#" download="simulateur-interets-composes.html">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Télécharger
-    </a>
-  </header>
+<body data-view="simulation" class="intro">
 
-  <div class="mg">
-    <div class="pan">
-      <div class="pt">Paramètres</div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Capital initial</span></div>
-        <div class="nw">
-          <input type="range" id="sl-cap" min="0" max="100000" step="1" value="1000" style="flex:1">
-          <input type="number" id="ni-cap" min="0" value="1000">
-        </div>
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Taux annuel</span><span class="fv" id="v-rate">5 %</span></div>
-        <input type="range" id="sl-rate" min="0" max="20" step="0.5" value="5">
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Date de naissance</span><span class="fv" id="v-age">18 ans</span></div>
-        <input type="date" id="dob" value="2007-10-25">
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Durée</span><span class="fv" id="v-dur">52 ans</span></div>
-        <input type="range" id="sl-dur" min="1" max="102" step="1" value="52">
-        <div class="fh" id="h-dur">Simulation jusqu'à 70 ans</div>
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl" id="lbl-c">Versement mensuel</span></div>
-        <div class="nw">
-          <input type="range" id="sl-c" min="0" max="2000" step="1" value="0" style="flex:1">
-          <input type="number" id="ni-c" min="0" value="0">
-        </div>
-        <div class="tg">
-          <button class="tb on cf" data-f="monthly">Mensuel</button>
-          <button class="tb cf" data-f="weekly">Hebdomadaire</button>
-        </div>
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Augmentation annuelle <span style="color:var(--acc);font-size:9px;">optionnel</span></span></div>
-        <div class="nw">
-          <input type="range" id="sl-inc" min="0" max="500" step="1" value="0" style="flex:1">
-          <input type="number" id="ni-inc" min="0" value="0">
-        </div>
-        <div class="fh" id="h-inc">Versement identique chaque année</div>
-      </div>
-
-      <div class="fi">
-        <div class="fr"><span class="fl">Fréquence de capitalisation</span></div>
-        <div class="tg">
-          <button class="tb on cap" data-n="1">Annuelle</button>
-          <button class="tb cap" data-n="4">Trim.</button>
-          <button class="tb cap" data-n="12">Mensuelle</button>
-          <button class="tb cap" data-n="365">Journalière</button>
-        </div>
-      </div>
-
-      <div class="ml">✦ Capital multiplié par <strong id="mult">...</strong></div>
-    </div>
-
-    <div class="rp">
-      <div class="sr">
-        <div class="sc g"><div class="sl">Capital final</div><div class="sn" id="r-fin">...</div><div class="ss">avec intérêts composés</div></div>
-        <div class="sc v"><div class="sl">Gain net</div><div class="sn" id="r-gain">...</div><div class="ss">par rapport à l'investissement</div></div>
-        <div class="sc"><div class="sl">Total investi</div><div class="sn" id="r-inv">...</div><div class="ss">capital + versements</div></div>
-        <div class="sc"><div class="sl">vs Intérêts simples</div><div class="sn" id="r-simp">...</div><div class="ss">différence</div></div>
-      </div>
-      <div class="cw2">
-        <div class="ch">
-          <span class="ct">Évolution du capital</span>
-          <div class="lg">
-            <div class="li"><div class="ld" style="background:var(--gld)"></div>Composés</div>
-            <div class="li"><div class="ld" style="background:var(--mut)"></div>Simples</div>
-            <div class="li"><div class="ld" style="background:var(--grn)"></div>Investi</div>
-          </div>
-        </div>
-        <svg class="cv" id="chart" viewBox="0 0 600 230"></svg>
-      </div>
-    </div>
+<header class="top">
+  <div class="brand">
+    <h1>
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#B9E65C"/><path d="M18.6 8.2 9.4 19.8" stroke="#12302A" stroke-width="2.4" stroke-linecap="round"/><circle cx="9.6" cy="10" r="2.5" fill="#12302A"/><circle cx="18.4" cy="18" r="2.5" fill="#12302A"/></svg>
+      Intérêts composés
+    </h1>
+    <div class="live" aria-hidden="true"><b id="live-n"></b><span id="live-l"></span></div>
   </div>
 
-  <div class="tw">
-    <div class="th">Tableau de progression</div>
-    <div class="tr" style="color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.1em;background:rgba(201,168,76,.03);">
-      <span>Année</span><span>Capital</span><span>Simples</span><span>Gain annuel</span><span>Gain cumulé</span><span>Progression</span>
-    </div>
-    <div id="tbody"></div>
-  </div>
+  <nav class="nav" aria-label="Vues">
+    <a href="#simulation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c9 0 14-4 17-15"/><path d="M14.5 7.5 20 5l2 5.500"/></svg>Capital</a>
+    <a href="#liberte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-3 4.500 3 4.500H5"/></svg>Liberté</a>
+    <a href="#annees"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Années</a>
+  </nav>
 
-  <div class="fs">
-    <div class="fhd">
-      <div>
-        <div class="ey" style="text-align:left;opacity:1;animation:none;margin-bottom:6px;">Indépendance Financière</div>
-        <div class="ftl">Liberté <em>financière</em></div>
-      </div>
-      <div class="fbg">Règle des 4 %</div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Devise">
+      <button data-set="cur" data-v="CAD" aria-label="Dollar canadien">$</button>
+      <button data-set="cur" data-v="EUR" aria-label="Euro">€</button>
     </div>
-    <div class="fg">
-      <div class="fp">
-        <div class="pt">Vos besoins</div>
-        <div class="fi">
-          <div class="fr"><span class="fl" id="lbl-exp">Dépenses annuelles</span></div>
-          <div class="nw">
-            <input type="range" id="sl-exp" min="0" max="200000" step="500" value="40000" style="flex:1">
-            <input type="number" id="ni-exp" min="0" value="40000">
-          </div>
-          <div class="tg">
-            <button class="tb on ef" data-e="annual">Annuel</button>
-            <button class="tb ef" data-e="monthly">Mensuel</button>
-          </div>
-          <div class="fh" id="h-exp">Soit <span id="exp-conv">...</span> par mois</div>
-        </div>
-        <div class="fi" style="margin-top:18px;">
-          <div class="fr"><span class="fl">Taux de retrait</span><span class="fv" id="v-wr">4 %</span></div>
-          <input type="range" id="sl-wr" min="1" max="10" step="0.5" value="4">
-          <div class="fh">4 % est considéré comme sûr à long terme (règle de Trinity)</div>
-        </div>
-        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--brd);">
-          <div class="fsl">Votre numéro FIRE</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--gl);margin-top:4px;" id="fire-n">...</div>
-          <div class="fh">Capital nécessaire pour ne plus jamais travailler</div>
-        </div>
-      </div>
-      <div class="frs">
-        <div class="fro">
-          <div><div class="fsl">Revenu annuel possible</div><div class="fsv" id="ff-ann">...</div><div class="fss">avec votre capital final</div></div>
-          <div><div class="fsl">Revenu mensuel possible</div><div class="fsv" id="ff-mon">...</div><div class="fss">chaque mois à la retraite</div></div>
-        </div>
-        <div>
-          <div class="fbl"><span>Progression vers la liberté financière</span><span id="fire-pct">0 %</span></div>
-          <div class="fbb"><div class="fbf" id="fire-bar" style="width:0%"></div></div>
-        </div>
-        <div>
-          <div class="fsl">Année d'atteinte estimée</div>
-          <div class="fsv" id="ff-yr">...</div>
-          <div class="fss" id="ff-yrs">...</div>
-        </div>
-        <div>
-          <div class="fsl" style="margin-bottom:8px;">Jalons clés</div>
-          <div class="ml2" id="mlist"></div>
-        </div>
-      </div>
-    </div>
+    <button class="icon" id="theme" aria-label="Changer de thème">
+      <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg>
+      <svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>
+    </button>
+    <button class="icon dl" id="download" aria-label="Télécharger cette simulation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>
+      <span>Télécharger</span>
+    </button>
   </div>
+</header>
+
+<div class="app">
+  <main>
+    <section class="view" id="view-simulation" aria-labelledby="sim-label">
+      <div class="panel">
+        <h2 id="sim-label"></h2>
+        <div class="fit"><p class="big" id="sim-n"></p></div>
+        <div class="chart" id="chart" tabindex="0" role="slider" aria-label="Explorer le capital année par année" aria-valuemin="0"></div>
+        <div class="chips" id="chips" role="group" aria-label="Durée"></div>
+        <div class="bar" aria-hidden="true"><i class="k-paid" id="b-paid"></i><i class="k-simple" id="b-simple"></i><i class="k-comp" id="b-comp"></i></div>
+        <dl class="parts">
+          <div><dt><i class="k-paid"></i>Versé</dt><dd id="p-paid"></dd></div>
+          <div><dt><i class="k-simple"></i>Intérêts</dt><dd id="p-simple"></dd></div>
+          <div><dt><i class="k-comp"></i>Intérêts sur intérêts</dt><dd id="p-comp"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="view" id="view-liberte" aria-labelledby="fire-lede">
+      <div class="panel">
+        <h2>Vivre de votre capital</h2>
+        <p class="lede" id="fire-lede"></p>
+        <p class="sub" id="fire-sub"></p>
+        <ol class="steps" id="steps"></ol>
+        <div class="advice" id="advice"><p id="advice-t"></p><button class="btn lime" id="apply">Appliquer</button></div>
+        <dl class="duo">
+          <div><dt id="inc-m-l"></dt><dd id="inc-m"></dd></div>
+          <div><dt>Soit par an</dt><dd id="inc-y"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="view" id="view-annees" aria-labelledby="yr-lede">
+      <div class="panel">
+        <h2>Année par année</h2>
+        <p class="lede" id="yr-lede"></p>
+        <p class="sub" id="yr-sub"></p>
+      </div>
+      <div class="years">
+        <table>
+          <thead><tr>
+            <th scope="col">Âge</th><th scope="col">Total versé</th><th scope="col">Intérêts de l'année</th>
+            <th scope="col" class="wide">Gains cumulés</th><th scope="col" class="wide">En intérêts simples</th><th scope="col">Capital</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sheet" aria-label="Réglages">
+    <div class="card" id="needs">
+      <h2>Vos besoins</h2>
+      <div class="field" data-f="exp">
+        <div class="row"><label for="f-exp">Dépenses</label><span class="val"><input id="f-exp" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span data-cur></span></span></div>
+        <input type="range" aria-label="Dépenses">
+        <div class="seg" role="group" aria-label="Période des dépenses"><button data-set="ef" data-v="monthly">Par mois</button><button data-set="ef" data-v="annual">Par an</button></div>
+      </div>
+      <div class="field" data-f="wr">
+        <div class="row"><label for="f-wr">Retrait par an</label><span class="val s"><input id="f-wr" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span>%</span></span></div>
+        <input type="range" aria-label="Retrait par an">
+        <p class="hint">Part du capital dépensée chaque année. 4 % est le repère habituel (étude Trinity).</p>
+      </div>
+    </div>
+
+    <div class="side">
+    <div class="card">
+      <div class="field" data-f="cap">
+        <div class="row"><label for="f-cap">Capital de départ</label><span class="val"><input id="f-cap" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span data-cur></span></span></div>
+        <input type="range" aria-label="Capital de départ">
+      </div>
+      <div class="field" data-f="c">
+        <div class="row"><label for="f-c">Versement</label><span class="val"><input id="f-c" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span data-cur></span></span></div>
+        <input type="range" aria-label="Versement">
+        <div class="seg" role="group" aria-label="Fréquence des versements"><button data-set="cf" data-v="monthly">Par mois</button><button data-set="cf" data-v="weekly">Par semaine</button></div>
+      </div>
+      <div class="field" data-f="rate">
+        <div class="row"><label for="f-rate">Taux annuel</label><span class="val s"><input id="f-rate" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span>%</span></span></div>
+        <input type="range" aria-label="Taux annuel">
+      </div>
+      <div class="field" data-f="dur">
+        <div class="row"><label for="f-dur">Durée</label><span class="val s"><input id="f-dur" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span>ans</span></span></div>
+        <input type="range" aria-label="Durée">
+      </div>
+      <div class="field" data-f="age">
+        <div class="row"><label for="f-age">Votre âge</label><span class="val s"><input id="f-age" inputmode="numeric" enterkeyhint="done" autocomplete="off"><span>ans</span></span></div>
+        <input type="range" aria-label="Votre âge">
+      </div>
+      <details class="more field">
+        <summary>Options avancées <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="field" data-f="inc">
+          <div class="row"><label for="f-inc">Hausse annuelle du versement</label><span class="val"><input id="f-inc" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span data-cur></span></span></div>
+          <input type="range" aria-label="Hausse annuelle du versement">
+          <p class="hint" id="inc-hint"></p>
+        </div>
+        <div class="field">
+          <span class="label">Calcul des intérêts</span>
+          <div class="seg" role="group" aria-label="Fréquence de capitalisation" style="margin-top:10px"><button data-set="n" data-v="1">Annuel</button><button data-set="n" data-v="4">Trim.</button><button data-set="n" data-v="12">Mensuel</button><button data-set="n" data-v="365">Par jour</button></div>
+        </div>
+      </details>
+    </div>
+    <button class="btn reset" id="reset">Réinitialiser</button>
+    </div>
+  </aside>
 </div>
 
-<footer>
-  <div class="fb">Intérêts <em>composés</em> <span>SIMULATEUR</span></div>
-  <div class="fd">Les résultats sont des estimations à titre éducatif uniquement.<br>Consulter un conseiller financier avant toute décision d'investissement.</div>
-  <div class="ft">Règle des 4 % · Trinity Study · FIRE</div>
-</footer>
+<footer class="note">Estimations à titre éducatif, qui ne tiennent pas compte de l'inflation, des impôts ni des frais. Consultez un conseiller financier avant toute décision d'investissement.</footer>
 
+<script type="application/json" id="preset">null</script>
 <script>
-// ── State ──────────────────────────────────────────────────────────────────
-const S = {
-  cap: 1000, rate: 5, dur: 52,
-  c: 0, cf: 'monthly', inc: 0, n: 1,
-  sym: '$', loc: 'fr-CA',
-  exp: 40000, ef: 'annual', wr: 4
-};
+// ── État ──────────────────────────────────────────────────────────────────
+const DEFAULTS = { cap:1000, c:200, cf:'monthly', inc:0, rate:5, n:1, dur:40, age:25, exp:36000, ef:'monthly', wr:4, cur:'CAD' };
+const OPTIONS  = { cf:['monthly','weekly'], ef:['monthly','annual'], cur:['CAD','EUR'], n:[1,4,12,365] };
+const LIMITS   = { cap:[0,1e8], c:[0,1e6], inc:[0,1e5], rate:[0,20], dur:[1,120], age:[0,100], exp:[0,1e8], wr:[1,10] };
+const STORE = 'simulateur-reglages';
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const maxDur = () => 120 - S.age;
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+// Ne garde que des valeurs valides, quelle que soit la source (stockage ou fichier exporté).
+function clean(raw) {
+  const out = { ...DEFAULTS };
+  if (!raw || typeof raw !== 'object') return out;
+  for (const k in LIMITS) if (Number.isFinite(raw[k])) out[k] = clamp(raw[k], ...LIMITS[k]);
+  for (const k in OPTIONS) if (OPTIONS[k].includes(raw[k])) out[k] = raw[k];
+  out.age = Math.round(out.age);
+  out.dur = clamp(Math.round(out.dur), 1, 120 - out.age);
+  return out;
+}
+function load() {
+  const $p = document.getElementById('preset');
+  let raw = JSON.parse($p.textContent);
+  if (!raw) try { raw = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  return clean(raw);
+}
+let S = load();
+
+// ── Calcul ────────────────────────────────────────────────────────────────
+// Renvoie une ligne par année, de 0 à `years`. Les versements sont faits en fin de période.
+function project(p, years) {
+  const r = p.rate / 100, ppy = p.cf === 'weekly' ? 52 : 12;
+  const i = Math.pow(1 + r / p.n, p.n / ppy) - 1;
+  let capital = p.cap, invested = p.cap, simpleInterest = 0;
+  const rows = [{ y:0, capital, invested, simple:capital, paid:0, interest:0 }];
+  for (let y = 1; y <= years; y++) {
+    const contrib = p.c + p.inc * (y - 1), start = capital;
+    for (let k = 0; k < ppy; k++) {
+      simpleInterest += invested * r / ppy;
+      capital = capital * (1 + i) + contrib;
+      invested += contrib;
+    }
+    const paid = contrib * ppy;
+    // La première année, l'intérêt simple peut dépasser d'une fraction l'intérêt composé annuel.
+    rows.push({ y, capital, invested, simple:Math.min(invested + simpleInterest, capital), paid, interest:capital - start - paid });
+  }
+  return rows;
+}
+// Le capital final est linéaire en fonction du versement : deux projections suffisent.
+function contributionFor(target, p) {
+  const at = c => project({ ...p, c }, p.dur)[p.dur].capital;
+  const base = at(0);
+  return Math.max(0, (target - base) / (at(1) - base));
+}
+
+// ── Affichage des nombres ─────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
-const fmt = v => {
-  if (Math.abs(v) >= 1e6) return (v/1e6).toFixed(2) + ' M' + S.sym;
-  return Math.round(v).toLocaleString(S.loc) + ' ' + S.sym;
+const locale = () => S.cur === 'EUR' ? 'fr-FR' : 'fr-CA';
+const money = v => new Intl.NumberFormat(locale(), {
+  style:'currency', currency:S.cur, currencyDisplay:'narrowSymbol',
+  ...(Math.abs(v) >= 1e9 ? { notation:'compact', maximumFractionDigits:2 } : { maximumFractionDigits:0 })
+}).format(v);
+// Sur petit écran, les très gros montants passent en notation courte pour tenir dans leur colonne.
+const tight = v => !wide.matches && Math.abs(v) >= 1e7 ? shortMoney(v) + (S.cur === 'EUR' ? ' €' : ' $') : money(v);
+const wide = matchMedia('(min-width:940px)');
+const shortMoney = v => v === 0 ? '0' : new Intl.NumberFormat(locale(), { notation:'compact', maximumFractionDigits:1 }).format(v);
+const num = v => v.toLocaleString(locale(), { maximumFractionDigits:2 });
+const parse = t => parseFloat(t.replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+const years = n => n + (n > 1 ? ' ans' : ' an');
+const per = () => S.cf === 'weekly' ? 'par semaine' : 'par mois';
+
+// ── Champs : un nombre à taper et un curseur pour chaque réglage ──────────
+const steps = segs => segs.flatMap(([a, b, s]) => Array.from({ length:Math.round((b - a) / s) }, (_, i) => a + i * s)).concat(segs.at(-1)[1]);
+const range = (a, b, s) => steps([[a, b, s]]);
+const SCALE = {
+  // Pas fins pour les petits montants, plus larges ensuite.
+  cap: () => steps([[0,1000,50],[1000,10000,250],[10000,100000,2500],[100000,1000000,25000]]),
+  c:   () => steps([[0,500,10],[500,2000,50],[2000,10000,250]]),
+  inc: () => steps([[0,100,5],[100,500,25]]),
+  rate:() => range(0, 20, .5),
+  dur: () => range(1, maxDur(), 1),
+  age: () => range(0, 100, 1),
+  exp: () => S.ef === 'monthly' ? steps([[0,5000,50],[5000,25000,500]]) : steps([[0,60000,500],[60000,300000,5000]]),
+  wr:  () => range(1, 10, .25),
 };
-function getAge() {
-  const d = new Date($('dob').value);
-  if (isNaN(d)) return 18;
-  const n = new Date();
-  let a = n.getFullYear() - d.getFullYear();
-  if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
-  return Math.max(0, a);
-}
-function animN(id, v) {
-  const el = $(id); if (!el) return;
-  el.textContent = fmt(v);
-  el.classList.remove('cn'); void el.offsetWidth; el.classList.add('cn');
-}
-
-// ── Compute ────────────────────────────────────────────────────────────────
-function calc(y) {
-  const r = S.rate / 100, ppy = S.cf === 'weekly' ? 52 : 12;
-  if (S.inc === 0) {
-    let A = S.n > 0 ? S.cap * Math.pow(1 + r/S.n, S.n*y) : S.cap;
-    const rp = r/ppy, tp = y*ppy;
-    if (S.c > 0 && tp > 0) A += rp === 0 ? S.c*tp : S.c*(Math.pow(1+rp,tp)-1)/rp;
-    return { c: A, s: S.cap + S.cap*r*y + S.c*ppy*y, inv: S.cap + S.c*ppy*y };
+// Les dépenses sont stockées par an : passer de mois à an ne perd donc rien en arrondi.
+const read  = k => k === 'exp' && S.ef === 'monthly' ? S.exp / 12 : S[k];
+const write = (k, v) => {
+  if (k === 'exp' && S.ef === 'monthly') v *= 12;
+  if (k === 'dur' || k === 'age') v = Math.round(v);
+  S[k] = clamp(v, ...LIMITS[k]);
+  S.dur = clamp(S.dur, 1, maxDur());
+};
+const fields = [...document.querySelectorAll('[data-f]')].map(el => {
+  const k = el.dataset.f, text = el.querySelector('.val input'), slider = el.querySelector('[type=range]');
+  slider.addEventListener('input', () => { write(k, SCALE[k]()[slider.value]); changed(); });
+  text.addEventListener('input', () => { write(k, parse(text.value)); changed(); });
+  text.addEventListener('focus', () => text.select());
+  text.addEventListener('blur', syncFields);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter') text.blur(); });
+  el.querySelector('.val').addEventListener('click', e => { if (e.target !== text) text.focus(); });
+  return { k, text, slider };
+});
+function syncFields() {
+  for (const { k, text, slider } of fields) {
+    const v = read(k), scale = SCALE[k](), money0 = ['cap','c','inc','exp'].includes(k);
+    if (document.activeElement !== text) text.value = num(money0 ? Math.round(v) : v);
+    let at = scale.findIndex(s => s >= v - 1e-6);
+    if (at < 0) at = scale.length - 1;
+    slider.max = scale.length - 1;
+    slider.value = at;
+    slider.style.setProperty('--p', at / (scale.length - 1) * 100 + '%');
+    slider.setAttribute('aria-valuetext', money0 ? money(v) : num(v) + (k === 'rate' || k === 'wr' ? ' %' : ' ans'));
   }
-  let A = S.cap, inv = S.cap;
-  const rp = r/ppy;
-  for (let yr = 1; yr <= y; yr++) {
-    const contrib = S.c + S.inc*(yr-1);
-    for (let p = 0; p < ppy; p++) { A += contrib; inv += contrib; A *= (1+rp); }
-  }
-  return { c: A, s: S.cap + S.cap*r*y + (S.c*y + S.inc*(y*(y-1)/2))*ppy, inv };
-}
-
-// ── Update ─────────────────────────────────────────────────────────────────
-function update() {
-  const f = calc(S.dur);
-  animN('r-fin', f.c); animN('r-gain', f.c - f.inv); animN('r-inv', f.inv); animN('r-simp', f.c - f.s);
-  $('mult').textContent = S.cap > 0 ? (f.c/S.cap).toFixed(2)+'x' : 'via versements';
-
-  $('lbl-c').textContent = S.cf === 'weekly' ? 'Versement hebdomadaire' : 'Versement mensuel';
-  const fr2 = S.cf === 'weekly' ? '/sem' : '/mois';
-  $('h-inc').textContent = S.inc === 0
-    ? 'Versement identique chaque année'
-    : `An 1: ${fmt(S.c)}${fr2} → An 2: ${fmt(S.c+S.inc)}${fr2} → An 3: ${fmt(S.c+S.inc*2)}${fr2}…`;
-
-  drawChart(); drawTable(); drawFire();
 }
 
-// ── Chart ──────────────────────────────────────────────────────────────────
-function drawChart() {
-  const svg = $('chart'); if (!svg) return;
-  const W=600,H=230,L=58,R=18,T=10,B=28,cW=W-L-R,cH=H-T-B;
-  const pc=[],ps=[],pi=[]; let mx=0;
-  for (let y=0; y<=S.dur; y++) {
-    const d=calc(y); pc.push(d.c); ps.push(d.s); pi.push(d.inv);
-    if (d.c>mx) mx=d.c;
-  }
-  if (!mx) mx=1;
-  const X=i=>L+(i/S.dur)*cW, Y=v=>T+cH-(v/mx)*cH;
-  const pt=a=>a.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ');
-  const ar=a=>pt(a)+` L${X(S.dur)},${T+cH} L${L},${T+cH} Z`;
-  let g='',x='';
-  for (let i=0;i<=4;i++) {
-    const yy=T+(cH/4)*i, val=mx*(1-i/4);
-    g+=`<line x1="${L}" y1="${yy}" x2="${L+cW}" y2="${yy}" stroke="var(--brd)" stroke-width="1"/>`;
-    const lv=val>=1e6?(val/1e6).toFixed(1)+'M':val>=1000?Math.round(val/1000)+'k':Math.round(val)+'';
-    g+=`<text x="${L-6}" y="${yy+4}" class="al" text-anchor="end">${lv}</text>`;
-  }
-  const xs=Math.ceil(S.dur/6);
-  for (let y=0;y<=S.dur;y+=xs)
-    x+=`<text x="${X(y)}" y="${T+cH+16}" class="al" text-anchor="middle">${y}a</text>`;
-  svg.innerHTML=`<defs>
-    <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9a84c" stop-opacity="0.3"/><stop offset="100%" stop-color="#c9a84c" stop-opacity="0.02"/></linearGradient>
-    <linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ecca3" stop-opacity="0.18"/><stop offset="100%" stop-color="#4ecca3" stop-opacity="0.02"/></linearGradient>
-  </defs>${g}${x}
-  <path d="${ar(pi)}" fill="url(#gi)" stroke="none"/>
-  <path d="${ar(pc)}" fill="url(#gc)" stroke="none"/>
-  <path d="${pt(ps)}" fill="none" stroke="var(--brd)" stroke-width="1.5" stroke-dasharray="4,4"/>
-  <path d="${pt(pi)}" fill="none" stroke="var(--grn)" stroke-width="1.5"/>
-  <path d="${pt(pc)}" fill="none" stroke="var(--gld)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="${X(S.dur)}" cy="${Y(pc[S.dur])}" r="5" fill="var(--gld)" stroke="var(--bg)" stroke-width="2"/>`;
+// ── Rendu ─────────────────────────────────────────────────────────────────
+let P = [], scrub = null, view = 'simulation', undo = null, frame = 0;
+
+function changed() {
+  undo = null;
+  schedule();
+}
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
+}
+function render() {
+  P = project(S, maxDur());
+  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {}
+  syncFields();
+  document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set]) === b.dataset.v));
+  document.querySelectorAll('[data-cur]').forEach(e => e.textContent = S.cur === 'EUR' ? '€' : '$');
+  $('inc-hint').textContent = S.inc
+    ? `${money(S.c)} ${per()} la 1re année, puis ${money(S.c + S.inc)}, puis ${money(S.c + 2 * S.inc)}.`
+    : 'Le versement reste le même chaque année.';
+  $('reset').textContent = undo ? 'Annuler la réinitialisation' : 'Réinitialiser';
+  $('live-n').textContent = money(P[S.dur].capital);
+  $('live-l').textContent = `à ${years(S.age + S.dur)}`;
+  if (view === 'simulation') { renderChips(); renderChart(); renderTotals(); }
+  if (view === 'liberte') renderFire();
+  if (view === 'annees') renderYears();
 }
 
-// ── Table ──────────────────────────────────────────────────────────────────
-function drawTable() {
-  const step = S.dur<=20?1:S.dur<=30?2:S.dur<=50?5:10;
-  let mx=0, prev=calc(0).c, rows=[];
-  for (let y=step;y<=S.dur;y+=step) {
-    const d=calc(y), ag=d.c-prev, cg=d.c-d.inv;
-    if (cg>mx) mx=cg; rows.push({y,...d,ag,cg}); prev=d.c;
+function renderChips() {
+  const opts = [10, 20, 30, 40, 50].filter(d => d <= maxDur());
+  if ($('chips').children.length !== opts.length)
+    $('chips').innerHTML = opts.map(d => `<button class="chip" data-dur="${d}">${d} ans</button>`).join('');
+  for (const b of $('chips').children) b.setAttribute('aria-pressed', +b.dataset.dur === S.dur);
+}
+
+// Le grand chiffre et la répartition suivent l'année explorée sur le graphique.
+function renderTotals() {
+  const y = scrub ?? S.dur, d = P[y], text = money(d.capital);
+  $('sim-label').textContent = `Votre capital à ${years(S.age + y)}`;
+  $('sim-n').textContent = text;
+  $('sim-n').style.setProperty('--len', Math.max(8, money(P[S.dur].capital).length));
+  const parts = { paid:d.invested, simple:d.simple - d.invested, comp:d.capital - d.simple };
+  for (const k in parts) {
+    $('p-' + k).textContent = tight(parts[k]);
+    $('b-' + k).style.flexGrow = d.capital ? parts[k] / d.capital : 0;
   }
-  $('tbody').innerHTML = rows.map(r => {
-    const rt = mx>0?(r.cg/mx*100):0;
-    return `<div class="tr">
-      <span class="ty">${r.y}</span>
-      <span class="tc">${fmt(r.c)}</span>
-      <span class="ts">${fmt(r.s)}</span>
-      <span class="ta">+${fmt(r.ag)}</span>
-      <span class="tk">+${fmt(r.cg)}</span>
-      <span><div class="bb"><div class="bf" style="width:${rt}%"></div></div></span>
-    </div>`;
+  const c = $('chart');
+  c.setAttribute('aria-valuemax', S.dur);
+  c.setAttribute('aria-valuenow', y);
+  c.setAttribute('aria-valuetext', `À ${years(S.age + y)} : ${text}`);
+}
+
+let geo = null;
+function renderChart() {
+  const box = $('chart'), W = box.clientWidth, H = box.clientHeight, T = 26, B = 24, h = H - T - B, n = S.dur;
+  if (!W) return;
+  const rows = P.slice(0, n + 1), max = Math.max(1, ...rows.map(d => d.capital));
+  const right = W - 6, X = y => y / n * right, Y = v => T + h - v / max * h;
+  geo = { X, Y, T, h, right, W };
+  const line = k => rows.map((d, i) => `${i ? 'L' : 'M'}${X(d.y).toFixed(1)},${Y(d[k]).toFixed(1)}`).join('');
+  const band = (top, low) => line(top) + (low
+    ? [...rows].reverse().map(d => `L${X(d.y).toFixed(1)},${Y(d[low]).toFixed(1)}`).join('')
+    : `L${X(n)},${T + h}L0,${T + h}`) + 'Z';
+
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)), tick = [1, 2, 2.5, 5, 10].map(m => m * mag).find(t => t >= raw);
+  let grid = '';
+  for (let v = tick; v <= max; v += tick)
+    grid += `<line x1="0" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--hero-line)"/><text x="0" y="${Y(v) - 5}">${shortMoney(v)}</text>`;
+  const marks = [...new Set((n < 4 ? [0, 1] : W < 500 ? [0, 1/3, 2/3, 1] : [0, .2, .4, .6, .8, 1]).map(f => Math.round(f * n)))];
+  const ages = marks.map((y, i) => `<text x="${X(y)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle'}">${years(S.age + y)}</text>`).join('');
+
+  box.innerHTML = `<svg aria-hidden="true"><defs>
+      <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="var(--s-comp)"/></pattern>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+      <mask id="m"><rect x="0" y="${T}" width="${W}" height="${h}" fill="url(#fade)"/></mask>
+    </defs>${grid}
+    <g class="reveal">
+      <path d="${band('invested')}" fill="var(--s-paid)" opacity=".22"/>
+      <path d="${band('simple', 'invested')}" fill="var(--s-simple)" opacity=".28"/>
+      <g mask="url(#m)"><path d="${band('capital', 'simple')}" fill="url(#dots)"/></g>
+      <path d="${line('invested')}" fill="none" stroke="var(--s-paid)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${line('simple')}" fill="none" stroke="var(--s-simple)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${line('capital')}" fill="none" stroke="var(--s-comp)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>${ages}<g id="cursor"></g></svg>`;
+  renderCursor();
+}
+function renderCursor() {
+  const { X, Y, T, h, W } = geo, y = scrub ?? S.dur, x = X(y);
+  let g = '';
+  if (scrub !== null) {
+    const label = years(S.age + y), w = label.length * 7.5 + 20, px = clamp(x - w / 2, 0, W - w);
+    g = `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + h}" stroke="var(--on-hero)" stroke-opacity=".6"/>
+      <circle cx="${x}" cy="${Y(P[y].invested)}" r="4" fill="var(--s-paid)" stroke="var(--hero)" stroke-width="2"/>
+      <circle cx="${x}" cy="${Y(P[y].simple)}" r="4" fill="var(--s-simple)" stroke="var(--hero)" stroke-width="2"/>
+      <rect x="${px}" y="0" width="${w}" height="24" rx="12" fill="var(--lime)"/><text class="pill" x="${px + w / 2}" y="16.500" text-anchor="middle">${label}</text>`;
+  }
+  $('cursor').innerHTML = g + `<circle cx="${x}" cy="${Y(P[y].capital)}" r="6" fill="var(--s-comp)" stroke="var(--hero)" stroke-width="3"/>`;
+}
+function setScrub(y) {
+  if (y === scrub) return;
+  scrub = y;
+  if (frame) return; // un rendu complet arrive déjà
+  renderCursor(); renderTotals();
+}
+
+function renderFire() {
+  const target = S.exp / (S.wr / 100), final = P[S.dur].capital, endAge = S.age + S.dur;
+  const reach = goal => P.find(d => d.capital >= goal);
+  const hit = reach(target), inTime = hit && hit.y <= S.dur;
+  $('fire-lede').textContent = hit ? (hit.y ? `Possible à ${years(S.age + hit.y)}` : 'Possible dès maintenant') : 'Hors de portée pour le moment';
+  const need = `Il vous faut <b>${money(target)}</b>, `;
+  $('fire-sub').innerHTML = need + (inTime
+    ? `et vous aurez <b>${money(final)}</b> à ${years(endAge)}.`
+    : `et votre simulation s'arrête à <b>${money(final)}</b>, à ${years(endAge)}.`);
+
+  const share = target ? final / target : 1;
+  $('steps').innerHTML = [1, 2, 3, 4].map(i => {
+    const d = reach(target * i / 4);
+    return `<li><div class="rail"><i style="transform:scaleX(${clamp(share * 4 - i + 1, 0, 1)})"></i></div><b>${i * 25} %</b><span>${d ? years(S.age + d.y) : 'jamais'}</span></li>`;
   }).join('');
+
+  const c = Math.ceil(contributionFor(target, S));
+  const show = !inTime && Number.isFinite(c) && c <= LIMITS.c[1];
+  $('advice').hidden = !show;
+  if (show) {
+    $('advice-t').textContent = `Pour y arriver à ${years(endAge)}, versez ${money(c)} ${per()} au lieu de ${money(S.c)}.`;
+    $('apply').onclick = () => { S.c = c; changed(); };
+  }
+  $('inc-m-l').textContent = `Revenu mensuel à ${years(endAge)}`;
+  $('inc-m').textContent = money(final * S.wr / 1200);
+  $('inc-y').textContent = money(final * S.wr / 100);
 }
 
-// ── FIRE ───────────────────────────────────────────────────────────────────
-function drawFire() {
-  const ae = S.ef==='monthly' ? S.exp*12 : S.exp;
-  const fn = S.wr>0 ? ae/(S.wr/100) : 0;
-  const age = getAge();
-
-  $('lbl-exp').textContent = S.ef==='monthly' ? 'Dépenses mensuelles' : 'Dépenses annuelles';
-  $('h-exp').innerHTML = S.ef==='monthly'
-    ? `Soit <span id="exp-conv">${fmt(S.exp*12)}</span> par an`
-    : `Soit <span id="exp-conv">${fmt(S.exp/12)}</span> par mois`;
-  $('fire-n').textContent = fmt(fn);
-
-  const fin = calc(S.dur);
-  const aw = fin.c*(S.wr/100);
-  animN('ff-ann', aw); animN('ff-mon', aw/12);
-
-  const pct = fn>0 ? Math.min(100,(fin.c/fn)*100) : 0;
-  $('fire-bar').style.width = pct.toFixed(1)+'%';
-  $('fire-pct').textContent = pct.toFixed(1)+' %';
-
-  let fy=null;
-  for (let y=1;y<=120;y++) { if (calc(y).c>=fn){fy=y;break;} }
-  const fye=$('ff-yr'), fys=$('ff-yrs');
-  if (fy) {
-    fye.textContent = `An ${fy} · ${age+fy} ans`;
-    fye.className = 'fsv'+(fy<=S.dur?' ok':'');
-    fys.textContent = fy<=S.dur ? '✦ Atteint dans votre simulation !' : 'Prolongez la durée pour y arriver';
+function renderYears() {
+  const rows = P.slice(1, S.dur + 1), pays = S.c > 0 || S.inc > 0;
+  const turn = pays ? rows.find(d => d.paid > 0 && d.interest > d.paid) : null;
+  let lede, sub = '';
+  if (!S.rate) lede = 'Sans intérêts, votre capital ne grandit que par vos versements.';
+  else if (turn) {
+    lede = `Dès ${years(S.age + turn.y)}, vos intérêts dépassent vos versements.`;
+    sub = `Cette année-là, vous gagnez ${money(turn.interest)} pour ${money(turn.paid)} versés.`;
+  } else if (pays) {
+    lede = `Vos versements restent plus élevés que vos intérêts jusqu'à ${years(S.age + S.dur)}.`;
   } else {
-    fye.textContent='Non atteint'; fye.className='fsv';
-    fys.textContent='Augmentez le taux, la durée ou les versements';
+    lede = `Votre capital double environ tous les ${years(Math.max(1, Math.round(Math.LN2 / (S.n * Math.log(1 + S.rate / 100 / S.n)))))}.`;
   }
-
-  $('mlist').innerHTML = [{p:25,l:'25 % du FIRE'},{p:50,l:'50 % du FIRE'},{p:75,l:'75 % du FIRE'},{p:100,l:'🔥 Liberté financière'}].map(m=>{
-    const tg=fn*m.p/100; let yr=null;
-    for (let y=1;y<=120;y++){if(calc(y).c>=tg){yr=y;break;}}
-    const ok=yr!==null&&yr<=S.dur;
-    return `<div class="mi ${ok?'ok':''}"><div class="md"></div><span class="my">${yr?'An '+yr:'...'}</span><span style="color:var(--txt);flex:1">${m.l}</span><span style="color:var(--mut);font-size:10px">${yr?fmt(tg)+' · '+(age+yr)+' ans':'hors portée'}</span></div>`;
-  }).join('');
+  $('yr-lede').textContent = lede;
+  $('yr-sub').textContent = sub;
+  $('yr-sub').hidden = !sub;
+  $('rows').innerHTML = rows.map(d => `<tr${d === turn ? ' class="turn"' : ''}><th scope="row">${years(S.age + d.y)}</th><td>${tight(d.invested)}</td><td class="int">+${tight(d.interest)}</td><td class="wide">${tight(d.capital - d.invested)}</td><td class="wide">${tight(d.simple)}</td><td class="cap">${tight(d.capital)}</td></tr>`).join('');
 }
 
-// ── DOB + Duration ─────────────────────────────────────────────────────────
-function refreshDur() {
-  const age = getAge();
-  const targetAge = age + S.dur;
-  $('v-age').textContent = age + ' ans';
-  $('v-dur').textContent = S.dur + ' ans';
-  $('h-dur').textContent = `Simulation jusqu'à ${targetAge} ans`;
-}
-
-$('dob').addEventListener('change', () => {
-  const age = getAge();
-  const sl = $('sl-dur');
-  sl.max = Math.max(1, 120 - age);
-  if (S.dur > parseInt(sl.max)) { S.dur = parseInt(sl.max); sl.value = sl.max; }
-  refreshDur(); update();
+// ── Interactions ──────────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set],[data-dur]');
+  if (!b) return;
+  if (b.dataset.dur) S.dur = +b.dataset.dur;
+  else S[b.dataset.set] = b.dataset.set === 'n' ? +b.dataset.v : b.dataset.v;
+  changed();
 });
 
-$('sl-dur').addEventListener('input', function() {
-  S.dur = parseInt(this.value);
-  refreshDur(); update();
+const chart = $('chart');
+const yearAt = e => clamp(Math.round((e.clientX - chart.getBoundingClientRect().left) / geo.right * S.dur), 0, S.dur);
+chart.addEventListener('pointerdown', e => setScrub(yearAt(e)));
+chart.addEventListener('pointermove', e => setScrub(yearAt(e)));
+for (const t of ['pointerleave', 'pointercancel', 'blur']) chart.addEventListener(t, () => setScrub(null));
+chart.addEventListener('keydown', e => {
+  const y = scrub ?? S.dur;
+  const to = { ArrowLeft:y - 1, ArrowDown:y - 1, ArrowRight:y + 1, ArrowUp:y + 1, PageDown:y - 10, PageUp:y + 10, Home:0, End:S.dur }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  setScrub(clamp(to, 0, S.dur));
+});
+new ResizeObserver(() => { if (view === 'simulation' && P.length) renderChart(); }).observe(chart);
+
+$('reset').addEventListener('click', () => {
+  if (undo) { S = undo; undo = null; }
+  else { undo = S; S = { ...DEFAULTS, cur:S.cur }; }
+  schedule();
+});
+$('theme').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('simulateur-theme', t); } catch (e) {}
+  paintChrome();
+});
+// La barre du navigateur prend la couleur du haut de la page.
+function paintChrome() {
+  document.querySelector('[name=theme-color]').content = getComputedStyle(document.querySelector('.top')).backgroundColor;
+}
+wide.addEventListener('change', () => { paintChrome(); render(); });
+
+// Vues : l'adresse garde la vue active, donc le bouton Retour fonctionne.
+function route() {
+  const id = location.hash.slice(1);
+  view = ['simulation', 'liberte', 'annees'].includes(id) ? id : 'simulation';
+  document.body.dataset.view = view;
+  document.querySelectorAll('.nav a').forEach(a => a.hash === '#' + view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  scrub = null;
+  scrollTo(0, 0);
+  render();
+}
+addEventListener('hashchange', route);
+
+// Sur mobile, le résultat passe dans l'en-tête quand le grand chiffre sort de l'écran.
+new IntersectionObserver(([e]) => document.body.classList.toggle('stuck', !e.isIntersecting && view === 'simulation'), { rootMargin:'-64px 0px 0px' }).observe($('sim-n'));
+
+// ── Export : un fichier HTML autonome qui s'ouvre avec les réglages actuels ─
+$('download').addEventListener('click', async () => {
+  const doc = document.documentElement.cloneNode(true);
+  doc.querySelector('#preset').textContent = JSON.stringify(S);
+  doc.querySelectorAll('link').forEach(l => l.remove());
+  doc.querySelector('body').className = '';
+  try {
+    const buf = new Uint8Array(await (await fetch('fonts/figtree-latin.woff2')).arrayBuffer());
+    let bin = '';
+    for (const b of buf) bin += String.fromCharCode(b);
+    const css = doc.querySelector('#font');
+    css.textContent = css.textContent.replace('fonts/figtree-latin.woff2', 'data:font/woff2;base64,' + btoa(bin));
+  } catch (e) { /* hors serveur : la police système prend le relais */ }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + doc.outerHTML], { type:'text/html' }));
+  a.download = 'simulation-interets-composes.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-// ── Sync range + number ────────────────────────────────────────────────────
-function syncRN(sid, nid, key) {
-  const sl=$(sid), ni=$(nid); if(!sl||!ni) return;
-  sl.addEventListener('input', ()=>{ S[key]=parseFloat(sl.value)||0; ni.value=Math.round(S[key]); update(); });
-  const r=()=>{ S[key]=parseFloat(ni.value)||0; sl.value=Math.min(S[key],parseFloat(sl.max)); update(); };
-  ni.addEventListener('input',r); ni.addEventListener('change',r);
-}
-syncRN('sl-cap','ni-cap','cap');
-syncRN('sl-c','ni-c','c');
-syncRN('sl-inc','ni-inc','inc');
-syncRN('sl-exp','ni-exp','exp');
+route();
+paintChrome();
+setTimeout(() => document.body.classList.remove('intro'), 1000);
 
-// ── Simple sliders ─────────────────────────────────────────────────────────
-$('sl-rate').addEventListener('input',function(){ S.rate=parseFloat(this.value); $('v-rate').textContent=this.value+' %'; update(); });
-$('sl-wr').addEventListener('input',function(){ S.wr=parseFloat(this.value); $('v-wr').textContent=this.value+' %'; update(); });
-
-// ── Toggle groups ──────────────────────────────────────────────────────────
-document.querySelectorAll('.cur').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.cur').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); S.sym=b.dataset.s; S.loc=b.dataset.l; update();
-}));
-document.querySelectorAll('.cf').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.cf').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); S.cf=b.dataset.f; update();
-}));
-document.querySelectorAll('.cap').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.cap').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); S.n=parseInt(b.dataset.n); update();
-}));
-document.querySelectorAll('.ef').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.ef').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
-  const prev=S.ef; S.ef=b.dataset.e;
-  const ni=$('ni-exp'), sl=$('sl-exp');
-  if(prev==='annual'&&S.ef==='monthly'){S.exp=Math.round(S.exp/12);sl.max=20000;sl.step=100;}
-  else if(prev==='monthly'&&S.ef==='annual'){S.exp=Math.round(S.exp*12);sl.max=200000;sl.step=500;}
-  ni.value=S.exp; sl.value=Math.min(S.exp,parseFloat(sl.max)); update();
-}));
-
-// ── Theme ──────────────────────────────────────────────────────────────────
-function toggleTheme(){
-  const l=document.documentElement.classList.toggle('light');
-  $('tbtn').textContent=l?'☽':'☀';
-}
-
-// ── Init ───────────────────────────────────────────────────────────────────
-refreshDur();
-update();
-$('dla').href = URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));
-
-// ── Service Worker ─────────────────────────────────────────────────────────
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js');
-  });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
 }
 </script>
 </body>
